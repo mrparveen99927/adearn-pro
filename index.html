@@ -31,7 +31,7 @@
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
     }
 
-    /* Splash / Server Wakeup Screen (Hidden until Login/Register clicked) */
+    /* Smart Splash Screen (Shown only on Login/Register click) */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -52,14 +52,14 @@
       height: 85px;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       border-radius: 50%;
+      margin-bottom: 18px;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 38px;
       font-weight: bold;
       color: #fff;
-      margin-bottom: 18px;
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
     }
 
     .splash-title {
@@ -103,7 +103,7 @@
       color: #94a3b8;
     }
 
-    /* Header & Auth Card */
+    /* Top App Header */
     .header {
       background: #0f172a;
       padding: 18px 20px;
@@ -117,8 +117,15 @@
       font-weight: 800;
     }
 
+    .header p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    /* Auth Card Wrapper */
     .auth-wrapper {
-      padding: 25px 20px;
+      padding: 22px 18px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -128,15 +135,16 @@
     .card {
       background: #0f172a;
       border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 24px 20px;
+      border-radius: 16px;
+      padding: 24px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
 
     .card-title {
       font-size: 20px;
       font-weight: 800;
       color: #f8fafc;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       text-align: center;
     }
 
@@ -148,35 +156,53 @@
     }
 
     .input-group {
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
 
     .input-group label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       color: #cbd5e1;
       margin-bottom: 6px;
       font-weight: 600;
     }
 
-    .input-group input {
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-box input {
       width: 100%;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #fff;
       font-size: 14px;
       outline: none;
+      transition: border-color 0.2s;
     }
 
-    .input-group input:focus {
+    .input-box input:focus {
       border-color: #fbbf24;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .forgot-row {
       text-align: right;
-      margin-top: -8px;
+      margin-top: -6px;
       margin-bottom: 16px;
     }
 
@@ -193,20 +219,22 @@
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #0f172a;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
     }
 
     .btn-primary:disabled {
       background: #475569;
       color: #94a3b8;
+      box-shadow: none;
     }
 
     .switch-box {
       margin-top: 18px;
-      padding-top: 15px;
+      padding-top: 14px;
       border-top: 1px solid #1e293b;
       text-align: center;
       font-size: 13px;
@@ -224,42 +252,72 @@
       margin-left: 4px;
     }
 
-    /* Custom Modal */
+    /* Beautiful Custom Popup Modal */
     #custom-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       z-index: 99999;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      backdrop-filter: blur(3px);
     }
 
     .modal-box {
-      background: #1e293b;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid #475569;
-      border-radius: 16px;
+      border-radius: 18px;
       width: 100%;
       max-width: 340px;
-      padding: 24px;
+      padding: 24px 20px;
       text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.25s ease-out;
     }
 
-    .modal-icon { font-size: 40px; margin-bottom: 10px; }
-    .modal-title { font-size: 19px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
-    .modal-msg { font-size: 14px; color: #e2e8f0; margin-bottom: 18px; line-height: 1.5; }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      font-size: 44px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .modal-msg {
+      font-size: 14px;
+      color: #e2e8f0;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
     .modal-close-btn {
-      width: 100%; padding: 11px; background: #fbbf24; color: #0f172a;
-      border: none; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      border: none;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-
   <div class="app-container">
-    
-    <!-- SPLASH SCREEN (Shown only after Login/Register click to wake up Render Server) -->
+
+    <!-- SMART SPLASH SCREEN (Shown only after Login/Register click) -->
     <div id="splash-screen">
       <div class="logo-circle">₹</div>
       <div class="splash-title">AdEarn Pro</div>
@@ -272,27 +330,33 @@
       <div class="splash-status" id="splash-status">Connecting to secure server...</div>
     </div>
 
-    <!-- HEADER -->
+    <!-- TOP HEADER -->
     <div class="header">
       <h1>AdEarn Pro</h1>
+      <p>100% Genuine Ad & Task Reward Platform</p>
     </div>
 
     <!-- AUTH FORMS WRAPPER -->
     <div class="auth-wrapper">
 
-      <!-- 1. LOGIN CARD (SHOWN FIRST) -->
+      <!-- 1. LOGIN CARD -->
       <div class="card" id="login-card">
         <div class="card-title">Welcome Back</div>
-        <div class="card-sub">Login with your Mobile Number or Gmail</div>
+        <div class="card-sub">Login using your Mobile Number or Gmail</div>
 
         <div class="input-group">
-          <label>Mobile Number or Gmail</label>
-          <input type="text" id="login-id" placeholder="Enter mobile number or Gmail" />
+          <label>Mobile Number or Gmail *</label>
+          <div class="input-box">
+            <input type="text" id="login-id" placeholder="Enter mobile number or Gmail" />
+          </div>
         </div>
 
         <div class="input-group">
-          <label>Password</label>
-          <input type="password" id="login-pass" placeholder="Enter your password" />
+          <label>Password *</label>
+          <div class="input-box">
+            <input type="password" id="login-pass" placeholder="Enter your password" />
+            <button type="button" class="eye-btn" onclick="togglePass('login-pass', this)">Show</button>
+          </div>
         </div>
 
         <div class="forgot-row">
@@ -307,32 +371,56 @@
         </div>
       </div>
 
-      <!-- 2. REGISTRATION CARD (SHOWN ON REGISTER CLICK) -->
+      <!-- 2. REGISTRATION CARD -->
       <div class="card" id="register-card" style="display: none;">
         <div class="card-title">Create New Account</div>
         <div class="card-sub">Fill in your details to start earning</div>
 
         <div class="input-group">
           <label>Full Name *</label>
-          <input type="text" id="reg-name" placeholder="Enter your full name" />
+          <div class="input-box">
+            <input type="text" id="reg-name" placeholder="Enter your full name" />
+          </div>
         </div>
 
         <div class="input-group">
-          <label>Mobile Number or Gmail *</label>
-          <input type="text" id="reg-id" placeholder="Enter 10-digit mobile or Gmail" />
+          <label>Mobile Number *</label>
+          <div class="input-box">
+            <input type="tel" id="reg-mobile" maxlength="10" placeholder="Enter 10-digit mobile number" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Gmail Address *</label>
+          <div class="input-box">
+            <input type="email" id="reg-gmail" placeholder="Enter your Gmail address" />
+          </div>
         </div>
 
         <div class="input-group">
           <label>Create Password *</label>
-          <input type="password" id="reg-pass" placeholder="Create a strong password" />
+          <div class="input-box">
+            <input type="password" id="reg-pass" placeholder="Create a password" />
+            <button type="button" class="eye-btn" onclick="togglePass('reg-pass', this)">Show</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Confirm Password *</label>
+          <div class="input-box">
+            <input type="password" id="reg-cpass" placeholder="Re-enter your password" />
+            <button type="button" class="eye-btn" onclick="togglePass('reg-cpass', this)">Show</button>
+          </div>
         </div>
 
         <div class="input-group">
           <label>Referral Code (Optional)</label>
-          <input type="text" id="reg-ref" placeholder="Enter referral code (if any)" />
+          <div class="input-box">
+            <input type="text" id="reg-ref" placeholder="Enter referral code (if any)" />
+          </div>
         </div>
 
-        <button class="btn-primary" id="reg-btn" onclick="handleRegister()">Register & Start</button>
+        <button class="btn-primary" id="reg-btn" onclick="handleRegister()">Register Account</button>
 
         <div class="switch-box">
           Already have an account?
@@ -342,20 +430,20 @@
 
     </div>
 
-    <!-- CUSTOM POPUP MODAL -->
+    <!-- BEAUTIFUL CUSTOM POPUP MODAL -->
     <div id="custom-modal">
       <div class="modal-box">
-        <div class="modal-icon" id="modal-icon">⚠️</div>
+        <div class="modal-icon" id="modal-icon">🎉</div>
         <div class="modal-title" id="modal-title">Notice</div>
         <div class="modal-msg" id="modal-msg">Message</div>
-        <button class="modal-close-btn" onclick="closeModal()">OK</button>
+        <button class="modal-close-btn" id="modal-ok-btn" onclick="closeModal()">Continue</button>
       </div>
     </div>
 
   </div>
-
-  <script>
-    const API_BASE = '';
+    <script>
+    const API_BASE = 'https://adearn-pro.onrender.com';
+    let modalCallback = null;
 
     function getDeviceId() {
       let devId = localStorage.getItem('adearn_device_id');
@@ -366,15 +454,33 @@
       return devId;
     }
 
-    function showModal(icon, title, msg) {
+    function togglePass(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.innerText = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.innerText = 'Show';
+      }
+    }
+
+    function showModal(icon, title, msg, btnText = 'OK', onConfirm = null) {
       document.getElementById('modal-icon').innerText = icon;
       document.getElementById('modal-title').innerText = title;
       document.getElementById('modal-msg').innerText = msg;
+      document.getElementById('modal-ok-btn').innerText = btnText;
+      modalCallback = onConfirm;
       document.getElementById('custom-modal').style.display = 'flex';
     }
 
     function closeModal() {
       document.getElementById('custom-modal').style.display = 'none';
+      if (typeof modalCallback === 'function') {
+        const cb = modalCallback;
+        modalCallback = null;
+        cb();
+      }
     }
 
     function toggleAuthForm(view) {
@@ -398,7 +504,7 @@
           }
           const res = await fetch(`${API_BASE}/api/ping`);
           if (res.ok) {
-            statusEl.innerText = 'Server connected! Verifying account...';
+            statusEl.innerText = 'Server connected! Verifying details...';
             await actionCallback();
           } else {
             setTimeout(ping, 3000);
@@ -410,13 +516,13 @@
       ping();
     }
 
-    // Login Handler
+    // 1. Login Handler (Mobile Number or Gmail)
     function handleLogin() {
-      const userId = document.getElementById('login-id').value.trim().toLowerCase();
+      const loginId = document.getElementById('login-id').value.trim().toLowerCase();
       const password = document.getElementById('login-pass').value.trim();
 
-      if (!userId || !password) {
-        return showModal('⚠️', 'Missing Details', 'Please enter your Mobile Number/Gmail and Password.');
+      if (!loginId || !password) {
+        return showModal('⚠️', 'Missing Details', 'Please enter your Mobile Number or Gmail and Password.');
       }
 
       wakeUpAndProceed(async () => {
@@ -424,40 +530,61 @@
           const res = await fetch(`${API_BASE}/api/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, password })
+            body: JSON.stringify({ loginId, password })
           });
           const data = await res.json();
 
+          document.getElementById('splash-screen').style.display = 'none';
+
           if (data.success) {
-            localStorage.setItem('adearn_user_phone', data.user.userId);
-            window.location.href = 'dashboard.html';
+            localStorage.setItem('adearn_user_id', data.user.userId);
+            if (data.loginIp) {
+              localStorage.setItem('adearn_last_ip', data.loginIp);
+              localStorage.setItem('adearn_show_ip_toast', 'yes');
+            }
+            showModal(
+              '🎉',
+              'Login Successful!',
+              `Welcome back, ${data.user.name}! Your dashboard is ready.`,
+              'Go to Dashboard',
+              () => {
+                window.location.href = 'dashboard.html';
+              }
+            );
           } else {
-            document.getElementById('splash-screen').style.display = 'none';
-            showModal('❌', 'Login Failed', data.message || 'Invalid credentials.');
+            showModal('❌', 'Login Failed', data.message || 'Invalid Mobile/Gmail or Password.');
           }
         } catch (e) {
           document.getElementById('splash-screen').style.display = 'none';
-          showModal('⚠️', 'Network Error', 'Unable to connect to server.');
+          showModal('⚠️', 'Network Error', 'Unable to connect to server. Please try again.');
         }
       });
     }
 
-    // Registration Handler
+    // 2. Registration Handler
     function handleRegister() {
       const name = document.getElementById('reg-name').value.trim();
-      const userId = document.getElementById('reg-id').value.trim().toLowerCase();
+      const mobile = document.getElementById('reg-mobile').value.trim();
+      const gmail = document.getElementById('reg-gmail').value.trim().toLowerCase();
       const password = document.getElementById('reg-pass').value.trim();
+      const confirmPassword = document.getElementById('reg-cpass').value.trim();
       const referralCode = document.getElementById('reg-ref').value.trim();
       const deviceId = getDeviceId();
 
       if (name.length < 2) {
         return showModal('⚠️', 'Invalid Name', 'Please enter your full name.');
       }
-      if (userId.length < 5) {
-        return showModal('⚠️', 'Invalid ID', 'Please enter a valid 10-digit Mobile Number or Gmail.');
+      if (!/^\d{10}$/.test(mobile)) {
+        return showModal('⚠️', 'Invalid Mobile', 'Please enter a valid 10-digit mobile number.');
+      }
+      if (!gmail.includes('@') || !gmail.includes('.')) {
+        return showModal('⚠️', 'Invalid Gmail', 'Please enter a valid Gmail address.');
       }
       if (password.length < 4) {
         return showModal('⚠️', 'Weak Password', 'Password must be at least 4 characters long.');
+      }
+      if (password !== confirmPassword) {
+        return showModal('❌', 'Password Mismatch', 'Password and Confirm Password do not match.');
       }
 
       wakeUpAndProceed(async () => {
@@ -465,27 +592,40 @@
           const res = await fetch(`${API_BASE}/api/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, userId, password, referralCode, deviceId })
+            body: JSON.stringify({ name, mobile, gmail, password, referralCode, deviceId })
           });
           const data = await res.json();
 
+          document.getElementById('splash-screen').style.display = 'none';
+
           if (data.success) {
-            localStorage.setItem('adearn_user_phone', data.user.userId);
-            window.location.href = 'dashboard.html';
+            localStorage.setItem('adearn_user_id', data.user.userId);
+            if (data.loginIp) {
+              localStorage.setItem('adearn_last_ip', data.loginIp);
+              localStorage.setItem('adearn_show_ip_toast', 'yes');
+            }
+            showModal(
+              '🎊',
+              'Registration Successful!',
+              `Congratulations ${data.user.name}! Your AdEarn Pro account has been created successfully.`,
+              'Open Dashboard',
+              () => {
+                window.location.href = 'dashboard.html';
+              }
+            );
           } else {
-            document.getElementById('splash-screen').style.display = 'none';
             showModal('❌', 'Registration Failed', data.message || 'Could not create account.');
           }
         } catch (e) {
           document.getElementById('splash-screen').style.display = 'none';
-          showModal('⚠️', 'Network Error', 'Unable to connect to server.');
+          showModal('⚠️', 'Network Error', 'Unable to connect to server. Please try again.');
         }
       });
     }
 
-    // If user already logged in earlier, go straight to dashboard
+    // Auto-redirect if already logged in
     window.onload = () => {
-      const savedUser = localStorage.getItem('adearn_user_phone');
+      const savedUser = localStorage.getItem('adearn_user_id');
       if (savedUser) {
         window.location.href = 'dashboard.html';
       }
