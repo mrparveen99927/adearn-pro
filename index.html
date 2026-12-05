@@ -442,6 +442,7 @@
 
   </div>
     <script>
+    // यहाँ अपना Render का लाइव लिंक डालें (आखिर में / न लगाएं)
     const API_BASE = 'https://adearn-pro.onrender.com';
     let modalCallback = null;
 
@@ -488,81 +489,57 @@
       document.getElementById('register-card').style.display = view === 'register' ? 'block' : 'none';
     }
 
-    // Wake up server after Login/Register click, then execute request
-    function wakeUpAndProceed(actionCallback) {
-      const splash = document.getElementById('splash-screen');
-      const statusEl = document.getElementById('splash-status');
-      splash.style.display = 'flex';
-      statusEl.innerText = 'Connecting to secure server...';
-
-      let attempts = 0;
-      const ping = async () => {
-        try {
-          attempts++;
-          if (attempts > 1) {
-            statusEl.innerText = `Waking up server... Please wait (${attempts * 3}s)`;
-          }
-          const res = await fetch(`${API_BASE}/api/ping`);
-          if (res.ok) {
-            statusEl.innerText = 'Server connected! Verifying details...';
-            await actionCallback();
-          } else {
-            setTimeout(ping, 3000);
-          }
-        } catch (err) {
-          setTimeout(ping, 3000);
-        }
-      };
-      ping();
-    }
-
-    // 1. Login Handler (Mobile Number or Gmail)
-    function handleLogin() {
+    // 1. Direct Login Handler (No Splash Screen)
+    async function handleLogin() {
       const loginId = document.getElementById('login-id').value.trim().toLowerCase();
       const password = document.getElementById('login-pass').value.trim();
+      const btn = document.getElementById('login-btn');
 
       if (!loginId || !password) {
         return showModal('⚠️', 'Missing Details', 'Please enter your Mobile Number or Gmail and Password.');
       }
 
-      wakeUpAndProceed(async () => {
-        try {
-          const res = await fetch(`${API_BASE}/api/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ loginId, password })
-          });
-          const data = await res.json();
+      btn.disabled = true;
+      btn.innerText = 'Logging in...';
 
-          document.getElementById('splash-screen').style.display = 'none';
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ loginId, password })
+        });
+        const data = await res.json();
 
-          if (data.success) {
-            localStorage.setItem('adearn_user_id', data.user.userId);
-            if (data.loginIp) {
-              localStorage.setItem('adearn_last_ip', data.loginIp);
-              localStorage.setItem('adearn_show_ip_toast', 'yes');
-            }
-            showModal(
-              '🎉',
-              'Login Successful!',
-              `Welcome back, ${data.user.name}! Your dashboard is ready.`,
-              'Go to Dashboard',
-              () => {
-                window.location.href = 'dashboard.html';
-              }
-            );
-          } else {
-            showModal('❌', 'Login Failed', data.message || 'Invalid Mobile/Gmail or Password.');
+        btn.disabled = false;
+        btn.innerText = 'Login to Dashboard';
+
+        if (data.success) {
+          localStorage.setItem('adearn_user_id', data.user.userId);
+          if (data.loginIp) {
+            localStorage.setItem('adearn_last_ip', data.loginIp);
+            localStorage.setItem('adearn_show_ip_toast', 'yes');
           }
-        } catch (e) {
-          document.getElementById('splash-screen').style.display = 'none';
-          showModal('⚠️', 'Network Error', 'Unable to connect to server. Please try again.');
+          showModal(
+            '🎉',
+            'Login Successful!',
+            `Welcome back, ${data.user.name}! Your dashboard is ready.`,
+            'Go to Dashboard',
+            () => {
+              window.location.href = 'dashboard.html';
+            }
+          );
+        } else {
+          showModal('❌', 'Login Failed', data.message || 'Invalid Mobile/Gmail or Password.');
         }
-      });
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = 'Login to Dashboard';
+        showModal('⚠️', 'Connection Error', 'Server is starting up or unreachable. Please wait 5 seconds and try again.');
+      }
     }
 
-    // 2. Registration Handler
-    function handleRegister() {
+    // 2. Direct Registration Handler (No Splash Screen)
+    async function handleRegister() {
       const name = document.getElementById('reg-name').value.trim();
       const mobile = document.getElementById('reg-mobile').value.trim();
       const gmail = document.getElementById('reg-gmail').value.trim().toLowerCase();
@@ -570,6 +547,7 @@
       const confirmPassword = document.getElementById('reg-cpass').value.trim();
       const referralCode = document.getElementById('reg-ref').value.trim();
       const deviceId = getDeviceId();
+      const btn = document.getElementById('reg-btn');
 
       if (name.length < 2) {
         return showModal('⚠️', 'Invalid Name', 'Please enter your full name.');
@@ -587,40 +565,43 @@
         return showModal('❌', 'Password Mismatch', 'Password and Confirm Password do not match.');
       }
 
-      wakeUpAndProceed(async () => {
-        try {
-          const res = await fetch(`${API_BASE}/api/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, mobile, gmail, password, referralCode, deviceId })
-          });
-          const data = await res.json();
+      btn.disabled = true;
+      btn.innerText = 'Creating Account...';
 
-          document.getElementById('splash-screen').style.display = 'none';
+      try {
+        const res = await fetch(`${API_BASE}/api/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, mobile, gmail, password, referralCode, deviceId })
+        });
+        const data = await res.json();
 
-          if (data.success) {
-            localStorage.setItem('adearn_user_id', data.user.userId);
-            if (data.loginIp) {
-              localStorage.setItem('adearn_last_ip', data.loginIp);
-              localStorage.setItem('adearn_show_ip_toast', 'yes');
-            }
-            showModal(
-              '🎊',
-              'Registration Successful!',
-              `Congratulations ${data.user.name}! Your AdEarn Pro account has been created successfully.`,
-              'Open Dashboard',
-              () => {
-                window.location.href = 'dashboard.html';
-              }
-            );
-          } else {
-            showModal('❌', 'Registration Failed', data.message || 'Could not create account.');
+        btn.disabled = false;
+        btn.innerText = 'Register Account';
+
+        if (data.success) {
+          localStorage.setItem('adearn_user_id', data.user.userId);
+          if (data.loginIp) {
+            localStorage.setItem('adearn_last_ip', data.loginIp);
+            localStorage.setItem('adearn_show_ip_toast', 'yes');
           }
-        } catch (e) {
-          document.getElementById('splash-screen').style.display = 'none';
-          showModal('⚠️', 'Network Error', 'Unable to connect to server. Please try again.');
+          showModal(
+            '🎊',
+            'Registration Successful!',
+            `Congratulations ${data.user.name}! Your AdEarn Pro account has been created successfully.`,
+            'Open Dashboard',
+            () => {
+              window.location.href = 'dashboard.html';
+            }
+          );
+        } else {
+          showModal('❌', 'Registration Failed', data.message || 'Could not create account.');
         }
-      });
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = 'Register Account';
+        showModal('⚠️', 'Connection Error', 'Server is starting up or unreachable. Please wait 5 seconds and try again.');
+      }
     }
 
     // Auto-redirect if already logged in
