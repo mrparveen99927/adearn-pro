@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AdEarn Pro - Login & Registration</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 450px;
+      background-color: #1e293b;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Splash / Server Wakeup Screen (Hidden until Login/Register clicked) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      max-width: 450px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .logo-circle {
+      width: 85px;
+      height: 85px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 18px;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 10px;
+    }
+
+    .splash-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .loader-bar {
+      width: 80%;
+      height: 6px;
+      background: #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .loader-progress {
+      width: 40%;
+      height: 100%;
+      background: #fbbf24;
+      border-radius: 10px;
+      animation: loadingAnim 1.5s infinite ease-in-out;
+    }
+
+    @keyframes loadingAnim {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
+
+    .splash-status {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    /* Header & Auth Card */
+    .header {
+      background: #0f172a;
+      padding: 18px 20px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      color: #fbbf24;
+      font-weight: 800;
+    }
+
+    .auth-wrapper {
+      padding: 25px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px 20px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #fbbf24;
+    }
+
+    .forgot-row {
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 16px;
+    }
+
+    .forgot-link {
+      color: #38bdf8;
+      font-size: 12px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      background: #475569;
+      color: #94a3b8;
+    }
+
+    .switch-box {
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid #1e293b;
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .switch-btn {
+      background: none;
+      border: none;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-left: 4px;
+    }
+
+    /* Custom Modal */
+    #custom-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 340px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-icon { font-size: 40px; margin-bottom: 10px; }
+    .modal-title { font-size: 19px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+    .modal-msg { font-size: 14px; color: #e2e8f0; margin-bottom: 18px; line-height: 1.5; }
+    .modal-close-btn {
+      width: 100%; padding: 11px; background: #fbbf24; color: #0f172a;
+      border: none; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- SPLASH SCREEN (Shown only after Login/Register click to wake up Render Server) -->
+    <div id="splash-screen">
+      <div class="logo-circle">₹</div>
+      <div class="splash-title">AdEarn Pro</div>
+      <p class="splash-desc">
+        Watch ads, complete simple tasks & earn real rewards directly to your UPI account!
+      </p>
+      <div class="loader-bar">
+        <div class="loader-progress"></div>
+      </div>
+      <div class="splash-status" id="splash-status">Connecting to secure server...</div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <h1>AdEarn Pro</h1>
+    </div>
+
+    <!-- AUTH FORMS WRAPPER -->
+    <div class="auth-wrapper">
+
+      <!-- 1. LOGIN CARD (SHOWN FIRST) -->
+      <div class="card" id="login-card">
+        <div class="card-title">Welcome Back</div>
+        <div class="card-sub">Login with your Mobile Number or Gmail</div>
+
+        <div class="input-group">
+          <label>Mobile Number or Gmail</label>
+          <input type="text" id="login-id" placeholder="Enter mobile number or Gmail" />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="Enter your password" />
+        </div>
+
+        <div class="forgot-row">
+          <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
+        </div>
+
+        <button class="btn-primary" id="login-btn" onclick="handleLogin()">Login to Dashboard</button>
+
+        <div class="switch-box">
+          Don't have an account?
+          <button class="switch-btn" onclick="toggleAuthForm('register')">Register Now</button>
+        </div>
+      </div>
+
+      <!-- 2. REGISTRATION CARD (SHOWN ON REGISTER CLICK) -->
+      <div class="card" id="register-card" style="display: none;">
+        <div class="card-title">Create New Account</div>
+        <div class="card-sub">Fill in your details to start earning</div>
+
+        <div class="input-group">
+          <label>Full Name *</label>
+          <input type="text" id="reg-name" placeholder="Enter your full name" />
+        </div>
+
+        <div class="input-group">
+          <label>Mobile Number or Gmail *</label>
+          <input type="text" id="reg-id" placeholder="Enter 10-digit mobile or Gmail" />
+        </div>
+
+        <div class="input-group">
+          <label>Create Password *</label>
+          <input type="password" id="reg-pass" placeholder="Create a strong password" />
+        </div>
+
+        <div class="input-group">
+          <label>Referral Code (Optional)</label>
+          <input type="text" id="reg-ref" placeholder="Enter referral code (if any)" />
+        </div>
+
+        <button class="btn-primary" id="reg-btn" onclick="handleRegister()">Register & Start</button>
+
+        <div class="switch-box">
+          Already have an account?
+          <button class="switch-btn" onclick="toggleAuthForm('login')">Login Here</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CUSTOM POPUP MODAL -->
+    <div id="custom-modal">
+      <div class="modal-box">
+        <div class="modal-icon" id="modal-icon">⚠️</div>
+        <div class="modal-title" id="modal-title">Notice</div>
+        <div class="modal-msg" id="modal-msg">Message</div>
+        <button class="modal-close-btn" onclick="closeModal()">OK</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_BASE = '';
+
+    function getDeviceId() {
+      let devId = localStorage.getItem('adearn_device_id');
+      if (!devId) {
+        devId = 'DEV-' + Math.random().toString(36).substring(2, 12) + '-' + Date.now();
+        localStorage.setItem('adearn_device_id', devId);
+      }
+      return devId;
+    }
+
+    function showModal(icon, title, msg) {
+      document.getElementById('modal-icon').innerText = icon;
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-msg').innerText = msg;
+      document.getElementById('custom-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').style.display = 'none';
+    }
+
+    function toggleAuthForm(view) {
+      document.getElementById('login-card').style.display = view === 'login' ? 'block' : 'none';
+      document.getElementById('register-card').style.display = view === 'register' ? 'block' : 'none';
+    }
+
+    // Wake up server after Login/Register click, then execute request
+    function wakeUpAndProceed(actionCallback) {
+      const splash = document.getElementById('splash-screen');
+      const statusEl = document.getElementById('splash-status');
+      splash.style.display = 'flex';
+      statusEl.innerText = 'Connecting to secure server...';
+
+      let attempts = 0;
+      const ping = async () => {
+        try {
+          attempts++;
+          if (attempts > 1) {
+            statusEl.innerText = `Waking up server... Please wait (${attempts * 3}s)`;
+          }
+          const res = await fetch(`${API_BASE}/api/ping`);
+          if (res.ok) {
+            statusEl.innerText = 'Server connected! Verifying account...';
+            await actionCallback();
+          } else {
+            setTimeout(ping, 3000);
+          }
+        } catch (err) {
+          setTimeout(ping, 3000);
+        }
+      };
+      ping();
+    }
+
+    // Login Handler
+    function handleLogin() {
+      const userId = document.getElementById('login-id').value.trim().toLowerCase();
+      const password = document.getElementById('login-pass').value.trim();
+
+      if (!userId || !password) {
+        return showModal('⚠️', 'Missing Details', 'Please enter your Mobile Number/Gmail and Password.');
+      }
+
+      wakeUpAndProceed(async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, password })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            localStorage.setItem('adearn_user_phone', data.user.userId);
+            window.location.href = 'dashboard.html';
+          } else {
+            document.getElementById('splash-screen').style.display = 'none';
+            showModal('❌', 'Login Failed', data.message || 'Invalid credentials.');
+          }
+        } catch (e) {
+          document.getElementById('splash-screen').style.display = 'none';
+          showModal('⚠️', 'Network Error', 'Unable to connect to server.');
+        }
+      });
+    }
+
+    // Registration Handler
+    function handleRegister() {
+      const name = document.getElementById('reg-name').value.trim();
+      const userId = document.getElementById('reg-id').value.trim().toLowerCase();
+      const password = document.getElementById('reg-pass').value.trim();
+      const referralCode = document.getElementById('reg-ref').value.trim();
+      const deviceId = getDeviceId();
+
+      if (name.length < 2) {
+        return showModal('⚠️', 'Invalid Name', 'Please enter your full name.');
+      }
+      if (userId.length < 5) {
+        return showModal('⚠️', 'Invalid ID', 'Please enter a valid 10-digit Mobile Number or Gmail.');
+      }
+      if (password.length < 4) {
+        return showModal('⚠️', 'Weak Password', 'Password must be at least 4 characters long.');
+      }
+
+      wakeUpAndProceed(async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, userId, password, referralCode, deviceId })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            localStorage.setItem('adearn_user_phone', data.user.userId);
+            window.location.href = 'dashboard.html';
+          } else {
+            document.getElementById('splash-screen').style.display = 'none';
+            showModal('❌', 'Registration Failed', data.message || 'Could not create account.');
+          }
+        } catch (e) {
+          document.getElementById('splash-screen').style.display = 'none';
+          showModal('⚠️', 'Network Error', 'Unable to connect to server.');
+        }
+      });
+    }
+
+    // If user already logged in earlier, go straight to dashboard
+    window.onload = () => {
+      const savedUser = localStorage.getItem('adearn_user_phone');
+      if (savedUser) {
+        window.location.href = 'dashboard.html';
+      }
+    };
+  </script>
+</body>
+</html>
