@@ -7,17 +7,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Serve static HTML files directly from root folder (no public folder)
+// Serve static HTML files directly from root folder
 app.use(express.static(__dirname));
 
-// MongoDB Connection (Uses Render Environment Variable or fallback URI)
+// MongoDB Connection (New clean database: adearn-pro-db)
 const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://workdksingh_db_user:MyWallet123@cluster0.ypjlmuw.mongodb.net/adearn-pro-db?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
-    .then(() => console.log("✅ Connected to MongoDB (center-wallet)"))
+    .then(() => console.log("✅ Connected to MongoDB (adearn-pro-db)"))
     .catch(err => console.error("❌ MongoDB Connection Error:", err));
 
-// User Schema for Registration & Login
+// 1. User Schema
 const userSchema = new mongoose.Schema({
     name: { type: String, required: true },
     mobile: { type: String, required: true, unique: true },
@@ -28,23 +28,41 @@ const userSchema = new mongoose.Schema({
     referredBy: { type: String, default: null },
     coins: { type: Number, default: 0 },
     totalEarned: { type: Number, default: 0 },
+    lastAdResetDate: { type: String, default: "" },
+    ad1Count: { type: Number, default: 0 },
+    ad1NextTime: { type: Date, default: null },
+    ad2Count: { type: Number, default: 0 },
+    ad2NextTime: { type: Date, default: null },
+    ad3Count: { type: Number, default: 0 },
+    ad3NextTime: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now }
 });
 
 const AdEarnUser = mongoose.model('AdEarnUser', userSchema);
 
-// Helper to generate unique 6-character Referral Code
+// 2. Admin Config Schema
+const configSchema = new mongoose.Schema({
+    dailyAdLimit: { type: Number, default: 10 },
+    ad1Url: { type: String, default: "" },
+    ad2Url: { type: String, default: "" },
+    ad3Url: { type: String, default: "" }
+});
+
+const AdEarnConfig = mongoose.model('AdEarnConfig', configSchema);
+
+// Helper: Generate unique 6-character Referral Code
 function generateReferralCode(name) {
     const prefix = name.replace(/[^a-zA-Z]/g, '').substring(0, 3).toUpperCase() || 'USR';
     const randomNum = Math.floor(100 + Math.random() * 900);
     return prefix + randomNum;
 }
+
 // Wake-up Ping Route
 app.get('/api/ping', (req, res) => {
     res.json({ success: true, message: "AdEarn Pro Server is Live!" });
 });
 
-// 1. REGISTRATION API (Requires Name, Mobile, Gmail, Password; Optional Referral Code)
+// API 1: REGISTRATION
 app.post('/api/register', async (req, res) => {
     try {
         const { name, mobile, email, password, referralCode, deviceId } = req.body;
@@ -53,7 +71,6 @@ app.post('/api/register', async (req, res) => {
             return res.json({ success: false, message: "All required fields must be filled." });
         }
 
-        // Anti-Fraud: Check max 2 accounts per Device ID
         if (deviceId) {
             const deviceCount = await AdEarnUser.countDocuments({ deviceId });
             if (deviceCount >= 2) {
@@ -61,26 +78,24 @@ app.post('/api/register', async (req, res) => {
             }
         }
 
-        // Check if Mobile or Gmail already exists
         const existingUser = await AdEarnUser.findOne({
-            $or: [{ mobile: mobile }, { email: email.toLowerCase() }]
+            $or: [{ mobile: mobile.trim() }, { email: email.trim().toLowerCase() }]
         });
 
         if (existingUser) {
-            if (existingUser.mobile === mobile) {
+            if (existingUser.mobile === mobile.trim()) {
                 return res.json({ success: false, message: "This Mobile Number is already registered." });
             }
             return res.json({ success: false, message: "This Gmail address is already registered." });
         }
 
-        // Check Referral Code (Optional)
         let welcomeCoins = 0;
         let validReferrer = null;
 
         if (referralCode && referralCode.trim() !== "") {
             const referrer = await AdEarnUser.findOne({ myReferralCode: referralCode.trim().toUpperCase() });
             if (referrer) {
-                welcomeCoins = 25; // 25 Welcome Bonus Coins for valid referral
+                welcomeCoins = 25;
                 validReferrer = referrer.myReferralCode;
                 referrer.coins += 25;
                 referrer.totalEarned += 25;
@@ -90,13 +105,11 @@ app.post('/api/register', async (req, res) => {
             }
         }
 
-        // Generate unique referral code for new user
         let myReferralCode = generateReferralCode(name);
         while (await AdEarnUser.findOne({ myReferralCode })) {
             myReferralCode = generateReferralCode(name);
         }
 
-        // Save new user to MongoDB
         const newUser = new AdEarnUser({
             name: name.trim(),
             mobile: mobile.trim(),
@@ -122,7 +135,7 @@ app.post('/api/register', async (req, res) => {
     }
 });
 
-// 2. LOGIN API (Login with Mobile Number OR Gmail + Password)
+// API 2: LOGIN
 app.post('/api/login', async (req, res) => {
     try {
         const { identifier, password } = req.body;
@@ -133,7 +146,6 @@ app.post('/api/login', async (req, res) => {
 
         const cleanId = identifier.trim().toLowerCase();
 
-        // Find user by either Mobile OR Email
         const user = await AdEarnUser.findOne({
             $or: [{ mobile: identifier.trim() }, { email: cleanId }]
         });
@@ -164,15 +176,106 @@ app.post('/api/login', async (req, res) => {
         res.status(500).json({ success: false, message: "Server error during login." });
     }
 });
+// Helper: Reset Daily Ad Counts if it's a new day (IST)
+async function checkAndResetDailyAds(user) {
+    const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    if (user.lastAdResetDate !== todayIST) {
+        user.ad1Count = 0;
+        user.ad2Count = 0;
+        user.ad3Count = 0;
+        user.lastAdResetDate = todayIST;
+        await user.save();
+    }
+    return user;
+}
+
+// API 3: GET USER DATA & CONFIG FOR DASHBOARD
+app.get('/api/user/:userId', async (req, res) => {
+    try {
+        let user = await AdEarnUser.findById(req.params.userId);
+        if (!user) {
+            return res.json({ success: false, message: "User not found." });
+        }
+
+        user = await checkAndResetDailyAds(user);
+        let config = await AdEarnConfig.findOne();
+        if (!config) {
+            config = await AdEarnConfig.create({});
+        }
+
+        res.json({ success: true, user, config });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Error fetching dashboard data." });
+    }
+});
+
+// API 4: WATCH AD & CLAIM REWARD (2 Ads Completed + 5-Min Cooldown)
+app.post('/api/watch-ad', async (req, res) => {
+    try {
+        const { userId, adType } = req.body;
+        let user = await AdEarnUser.findById(userId);
+        if (!user) {
+            return res.json({ success: false, message: "User not found." });
+        }
+
+        user = await checkAndResetDailyAds(user);
+        const config = (await AdEarnConfig.findOne()) || { dailyAdLimit: 10 };
+        const limit = config.dailyAdLimit || 10;
+
+        const adNum = Number(adType);
+        if (![1, 2, 3].includes(adNum)) {
+            return res.json({ success: false, message: "Invalid Ad Box." });
+        }
+
+        const countKey = `ad${adNum}Count`;
+        const timeKey = `ad${adNum}NextTime`;
+
+        if (user[countKey] >= limit) {
+            return res.json({ success: false, message: "Daily limit reached for this Ad Box." });
+        }
+
+        if (user[timeKey] && new Date(user[timeKey]).getTime() > Date.now()) {
+            return res.json({ success: false, message: "Cooldown active. Please wait 5 minutes." });
+        }
+
+        // Random reward according to Ad Box rate
+        let min = 8, max = 13;
+        if (adNum === 2) { min = 5; max = 9; }
+        if (adNum === 3) { min = 4; max = 7; }
+        const rewardEarned = Math.floor(Math.random() * (max - min + 1)) + min;
+
+        user.coins += rewardEarned;
+        user.totalEarned += rewardEarned;
+        user[countKey] += 1;
+        user[timeKey] = new Date(Date.now() + 5 * 60 * 1000); // 5-minute lock
+
+        await user.save();
+
+        res.json({
+            success: true,
+            rewardEarned,
+            user
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Server error crediting ad reward." });
+    }
+});
+
+// API 5: TOP 10 LEADERBOARD
+app.get('/api/leaderboard', async (req, res) => {
+    try {
+        const leaders = await AdEarnUser.find({}, 'name totalEarned')
+            .sort({ totalEarned: -1 })
+            .limit(10);
+        res.json({ success: true, leaders });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Error loading leaderboard." });
+    }
+});
 
 // Serve index.html on root route
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-// Serve dashboard.html explicitly
-app.get('/dashboard.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
 // Start Server on Port 10000
