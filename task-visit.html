@@ -15,17 +15,18 @@
     .card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 20px; text-align: center; }
     .badge { display: inline-block; background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; margin-bottom: 12px; }
     h2 { font-size: 20px; margin-bottom: 8px; color: #fff; }
-    p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 18px; }
-    .steps { text-align: left; background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: #cbd5e1; line-height: 1.7; }
+    p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
+    .steps { text-align: left; background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 18px; font-size: 12px; color: #cbd5e1; line-height: 1.7; border-left: 3px solid #f59e0b; }
+    .status-box { background: #1e293b; border: 1px dashed #475569; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 700; color: #38bdf8; }
     .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
     .btn-visit { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
     .btn-claim { background: #334155; color: #94a3b8; cursor: not-allowed; }
     .btn-claim.ready { background: linear-gradient(135deg, #10b981, #059669); color: #fff; cursor: pointer; }
-    #custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    #custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 14px; width: 100%; max-width: 340px; padding: 22px; text-align: center; }
     .modal-title { font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
-    .modal-msg { font-size: 13px; color: #e2e8f0; margin-bottom: 16px; }
-    .modal-btn { width: 100%; padding: 10px; background: #fbbf24; color: #0f172a; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; }
+    .modal-msg { font-size: 13px; color: #e2e8f0; margin-bottom: 16px; line-height: 1.4; }
+    .modal-btn { width: 100%; padding: 11px; background: #fbbf24; color: #0f172a; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -36,17 +37,19 @@
   </div>
   <div class="content">
     <div class="card">
-      <div class="badge">REWARD: +15 COINS</div>
+      <div class="badge">HIGH REWARD: +15 COINS</div>
       <h2>Visit Sponsor Website</h2>
-      <p>Open our sponsor partner page and stay active for 20 seconds to unlock your instant coin reward.</p>
+      <p>Open the sponsor page and stay active on that page for <strong>60 seconds</strong> to unlock your reward.</p>
       <div class="steps">
-        <strong>How to Complete:</strong><br>
-        1. Tap <b>"Open Sponsor Link"</b> button below.<br>
-        2. Wait for <b>20 seconds</b> while the timer completes.<br>
-        3. Return here and tap <b>"Claim 15 Coins"</b>.
+        <strong>Anti-Cheat Rules:</strong><br>
+        1. Tap <b>"Open Sponsor Link"</b> below.<br>
+        2. Stay on the sponsor page for full <b>60 seconds</b>.<br>
+        3. Returning early will <b>PAUSE</b> the timer.<br>
+        4. After 60s, return here and tap <b>"Claim 15 Coins"</b>.
       </div>
+      <div class="status-box" id="statusText">Status: Ready to start task</div>
       <button class="btn btn-visit" id="visitBtn" onclick="startVisitTask()">Open Sponsor Link →</button>
-      <button class="btn btn-claim" id="claimBtn" disabled onclick="claimReward()">Complete Step 1 First</button>
+      <button class="btn btn-claim" id="claimBtn" disabled onclick="claimReward()">Complete 60s Stay First</button>
     </div>
   </div>
 </div>
@@ -61,12 +64,15 @@
 </div>
 
 <script>
-  const API_BASE = "https://onrender.com";
+  const API_BASE = "https://adearn-pro.onrender.com";
   const userId = localStorage.getItem('adearn_user_id');
   if (!userId) window.location.href = 'index.html';
 
   let sponsorUrl = "";
-  let timer = null;
+  let taskStarted = false;
+  let awaySeconds = 0;
+  let lastHiddenTime = null;
+  let checkInterval = null;
   let redirectAfterModal = false;
 
   function showModal(icon, title, msg, goHome = false) {
@@ -92,34 +98,79 @@
         if (data.user.taskVisitDate === todayIST) {
           document.getElementById('visitBtn').disabled = true;
           document.getElementById('visitBtn').style.opacity = '0.5';
+          document.getElementById('statusText').innerText = 'Status: Already claimed today ✔';
           document.getElementById('claimBtn').innerText = 'Completed Today ✔';
         }
       }
     } catch (e) {}
   }
 
-  function startVisitTask() {
-    if (!sponsorUrl || !sponsorUrl.startsWith('http')) {
-      return showModal('⏳', 'Task Updating', 'Sponsor link is not configured in Admin Panel yet.');
+  // Track real time spent away on sponsor tab
+  document.addEventListener('visibilitychange', () => {
+    if (!taskStarted) return;
+    if (document.hidden) {
+      lastHiddenTime = Date.now();
+    } else {
+      if (lastHiddenTime) {
+        const diff = Math.floor((Date.now() - lastHiddenTime) / 1000);
+        awaySeconds += diff;
+        lastHiddenTime = null;
+      }
+      updateTimerState();
     }
+  });
+
+  function updateTimerState() {
+    const statusBox = document.getElementById('statusText');
+    const claimBtn = document.getElementById('claimBtn');
+
+    if (awaySeconds >= 60) {
+      clearInterval(checkInterval);
+      statusBox.style.color = '#10b981';
+      statusBox.innerText = 'Status: 60 Seconds Verified! Tap Claim below ✔';
+      claimBtn.disabled = false;
+      claimBtn.classList.add('ready');
+      claimBtn.innerText = 'Claim 15 Coins ✔';
+    } else {
+      const remaining = 60 - awaySeconds;
+      statusBox.style.color = '#fbbf24';
+      statusBox.innerText = `Timer Paused! Stay ${remaining}s more on Sponsor Page`;
+      claimBtn.disabled = true;
+      claimBtn.classList.remove('ready');
+      claimBtn.innerText = `Need ${remaining}s More on Sponsor Page`;
+    }
+  }
+
+  async function startVisitTask() {
+    if (!sponsorUrl || !sponsorUrl.startsWith('http')) {
+      return showModal('⏳', 'Task Updating', 'Sponsor link is not set in Admin Panel yet.');
+    }
+
+    // Record start time on server first
+    try {
+      await fetch(`${API_BASE}/api/start-task`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId })
+      });
+    } catch (e) {}
+
+    taskStarted = true;
+    lastHiddenTime = Date.now();
+    document.getElementById('statusText').style.color = '#38bdf8';
+    document.getElementById('statusText').innerText = 'Counting time while you stay on sponsor page...';
+
     window.open(sponsorUrl, '_blank');
 
-    const claimBtn = document.getElementById('claimBtn');
-    let sec = 20;
-    claimBtn.disabled = true;
-    claimBtn.classList.remove('ready');
-    claimBtn.innerText = `Verifying... Wait ${sec}s`;
-
-    if (timer) clearInterval(timer);
-    timer = setInterval(() => {
-      sec--;
-      if (sec > 0) {
-        claimBtn.innerText = `Verifying... Wait ${sec}s`;
-      } else {
-        clearInterval(timer);
-        claimBtn.disabled = false;
-        claimBtn.classList.add('ready');
-        claimBtn.innerText = 'Claim 15 Coins ✔';
+    if (checkInterval) clearInterval(checkInterval);
+    checkInterval = setInterval(() => {
+      if (document.hidden && lastHiddenTime) {
+        const currentAway = awaySeconds + Math.floor((Date.now() - lastHiddenTime) / 1000);
+        if (currentAway >= 60) {
+          awaySeconds = currentAway;
+          lastHiddenTime = null;
+          updateTimerState();
+        }
       }
     }, 1000);
   }
@@ -127,7 +178,8 @@
   async function claimReward() {
     const claimBtn = document.getElementById('claimBtn');
     claimBtn.disabled = true;
-    claimBtn.innerText = 'Crediting Coins...';
+    claimBtn.innerText = 'Verifying with Server...';
+
     try {
       const res = await fetch(`${API_BASE}/api/complete-task`, {
         method: 'POST',
@@ -136,14 +188,16 @@
       });
       const data = await res.json();
       if (data.success) {
-        showModal('🎉', 'Task Completed!', data.message, true);
+        showModal('🎉', '15 Coins Added!', data.message, true);
       } else {
-        showModal('⚠️', 'Notice', data.message);
-        claimBtn.innerText = 'Already Claimed';
+        showModal('⚠️', 'Verification Failed', data.message);
+        claimBtn.disabled = false;
+        claimBtn.innerText = 'Claim 15 Coins ✔';
       }
     } catch (e) {
-      showModal('⚠️', 'Server Error', 'Unable to connect to server.');
+      showModal('⚠️', 'Server Error', 'Could not reach server. Try again.');
       claimBtn.disabled = false;
+      claimBtn.innerText = 'Claim 15 Coins ✔';
     }
   }
 
