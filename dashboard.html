@@ -621,20 +621,20 @@
         </div>
 
                 <!-- IN-APP FULLSCREEN 2-AD CHAINING OVERLAY -->
-        <div id="ad-overlay">
-            <div class="ad-header">
-                <span class="ad-badge" id="ad-step-label">AD 1 OF 2</span>
-                <span class="ad-timer-text" id="ad-countdown">Ends in 15s</span>
-            </div>
-            <div class="ad-frame-box" id="ad-content-area" style="padding: 0; overflow: hidden; position: relative;">
-                <iframe id="in-app-ad-frame" src="about:blank" style="width: 100%; height: 100%; border: none; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8;">
-                <span>50% Revenue Shared With You</span>
-                <a id="ad-fallback-link" href="#" target="_blank" style="color: #38bdf8; text-decoration: underline;">Ad not loading? Tap here</a>
-            </div>
-        </div>
-        
+<div id="ad-overlay">
+  <div class="ad-header">
+    <span class="ad-badge" id="ad-step-label">AD 1 OF 2</span>
+    <span class="ad-timer-text" id="ad-countdown">Ends in 30s</span>
+  </div>
+  <div class="ad-frame-box" id="ad-content-area" style="padding: 0; overflow: hidden; position: relative;">
+    <iframe id="in-app-ad-frame" src="about:blank" style="width: 100%; height: 100%; border: none; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  </div>
+  <button id="ad-action-btn" style="width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 800; margin-bottom: 10px; background: #334155; color: #94a3b8; cursor: not-allowed;" disabled>Wait 30s...</button>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8;">
+    <span>50% Revenue Shared With You</span>
+    <a id="ad-fallback-link" href="#" target="_blank" style="color: #38bdf8; text-decoration: underline;">Ad not loading? Tap here</a>
+  </div>
+</div>
 
         <!-- CUSTOM POPUP MODAL -->
         <div id="custom-modal">
@@ -647,27 +647,28 @@
         </div>
 
     </div>
-
-    <script>
+        <script>
         const API_BASE = "https://adearn-pro.onrender.com";
         const userId = localStorage.getItem('adearn_user_id');
         let currentUser = null;
         let appConfig = {};
         let timerIntervals = { 1: null, 2: null, 3: null };
+        let currentAdBox = null;
+        let currentAdStep = 1;
+        let adTimerInterval = null;
 
-        // Redirect to login if no session found
         if (!userId) {
             window.location.href = 'index.html';
         }
 
         function getDeviceId() {
-            let devId = localStorage.getItem('adearn_device_id');
-            if (!devId) {
-                devId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now();
-                localStorage.setItem('adearn_device_id', devId);
-            }
-            return devId;
-        }
+  let devId = localStorage.getItem('adearn_device_id');
+  if (!devId) {
+    devId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now();
+    localStorage.setItem('adearn_device_id', devId);
+  }
+  return devId;
+}
 
         function toggleDrawer(open) {
             document.getElementById('side-drawer').style.display = open ? 'block' : 'none';
@@ -690,7 +691,19 @@
             document.getElementById('custom-modal').style.display = 'none';
         }
 
-        // 1. Load Real User Data & Admin Config from Server
+        function renderAdminBanner(code) {
+            const slot = document.getElementById('admin-banner-slot');
+            if (!code || !slot) return;
+            slot.innerHTML = code;
+            const scripts = slot.querySelectorAll('script');
+            scripts.forEach(oldScript => {
+                const newScript = document.createElement('script');
+                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                newScript.textContent = oldScript.textContent;
+                oldScript.parentNode.replaceChild(newScript, oldScript);
+            });
+        }
+
         async function loadDashboard() {
             try {
                 const res = await fetch(`${API_BASE}/api/user/${userId}`);
@@ -704,6 +717,10 @@
                 appConfig = data.config || {};
                 updateDashboardUI();
                 loadLeaderboard();
+
+                if (appConfig.bannerCode) {
+                    renderAdminBanner(appConfig.bannerCode);
+                }
             } catch (err) {
                 showModal('⚠️', 'Connection Issue', 'Unable to sync live data from server. Please refresh.');
             }
@@ -717,7 +734,6 @@
             document.getElementById('drawer-name').innerText = currentUser.name || 'User';
             document.getElementById('drawer-identifier').innerText = currentUser.mobile ? ('+91 ' + currentUser.mobile) : currentUser.email;
 
-            // Update 3 Ad Boxes Counts & Independent 5-Min Timers
             setupAdButton(1, currentUser.ad1Count || 0, currentUser.ad1NextTime);
             setupAdButton(2, currentUser.ad2Count || 0, currentUser.ad2NextTime);
             setupAdButton(3, currentUser.ad3Count || 0, currentUser.ad3NextTime);
@@ -760,9 +776,7 @@
             tick();
             timerIntervals[adNum] = setInterval(tick, 1000);
         }
-
-        // 2. Load Real Top 10 Leaderboard from MongoDB
-        async function loadLeaderboard() {
+                async function loadLeaderboard() {
             try {
                 const res = await fetch(`${API_BASE}/api/leaderboard`);
                 const data = await res.json();
@@ -812,69 +826,78 @@
                 console.error('Leaderboard error', e);
             }
         }
-                        // Render Admin Banner / Social Bar Script Properly
-        function renderAdminBanner(code) {
-            const slot = document.getElementById('admin-banner-slot');
-            if (!code || !slot) return;
-            slot.innerHTML = code;
-            const scripts = slot.querySelectorAll('script');
-            scripts.forEach(oldScript => {
-                const newScript = document.createElement('script');
-                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-                newScript.textContent = oldScript.textContent;
-                oldScript.parentNode.replaceChild(newScript, oldScript);
-            });
-        }
 
-                // 3. Start In-App 2-Ad Chaining Session (No New Tab Needed)
         function startAdSession(adType) {
             const adUrl = appConfig[`ad${adType}Url`];
             if (!adUrl || !adUrl.startsWith('http')) {
-                showModal('⏳', 'Ads Updating', 'Sponsor ads for this box are being updated. Please check back in a few minutes.');
+                showModal('⏳', 'Ads Updating', 'Sponsor ads for Box ' + adType + ' are not set in Admin Panel yet.');
                 return;
             }
 
+            currentAdBox = adType;
+            currentAdStep = 1;
+
             const overlay = document.getElementById('ad-overlay');
-            const stepLabel = document.getElementById('ad-step-label');
-            const countdownEl = document.getElementById('ad-countdown');
-            const adFrame = document.getElementById('in-app-ad-frame');
-            const fallbackLink = document.getElementById('ad-fallback-link');
-
-            // Load Ad 1 directly inside the app screen
-            const cacheBuster1 = (adUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
-            adFrame.src = adUrl + cacheBuster1;
-            fallbackLink.href = adUrl;
-
             overlay.style.display = 'flex';
-
-            let adStep = 1;
-            let timeLeft = 15;
-            stepLabel.innerText = 'AD 1 OF 2';
-            countdownEl.innerText = `Ad 1 ends in ${timeLeft}s`;
-
-            const timer = setInterval(async () => {
-                timeLeft--;
-                if (timeLeft > 0) {
-                    countdownEl.innerText = `Ad ${adStep} ends in ${timeLeft}s`;
-                } else if (adStep === 1) {
-                    // Load Ad 2 inside the same app screen after 15s
-                    adStep = 2;
-                    timeLeft = 15;
-                    stepLabel.innerText = 'AD 2 OF 2';
-                    countdownEl.innerText = `Ad 2 ends in ${timeLeft}s`;
-                    const cacheBuster2 = (adUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
-                    adFrame.src = adUrl + cacheBuster2;
-                } else {
-                    // Both ads finished -> Stop frame, credit coins & return to Dashboard
-                    clearInterval(timer);
-                    countdownEl.innerText = 'Crediting coins...';
-                    adFrame.src = 'about:blank';
-                    await claimAdReward(adType);
-                    overlay.style.display = 'none';
-                }
-            }, 1000);
+            loadSingleAdStep(1, adUrl);
         }
-        
+
+        function loadSingleAdStep(step, adUrl) {
+  const stepLabel = document.getElementById('ad-step-label');
+  const countdownText = document.getElementById('ad-countdown');
+  const actionBtn = document.getElementById('ad-action-btn');
+  const adFrame = document.getElementById('in-app-ad-frame');
+  const fallbackLink = document.getElementById('ad-fallback-link');
+
+  stepLabel.innerText = `AD ${step} OF 2`;
+  const cacheBuster = (adUrl.includes('?') ? '&' : '?') + 'step=' + step + '&t=' + Date.now();
+  adFrame.src = adUrl + cacheBuster;
+  fallbackLink.href = adUrl;
+
+  let timeLeft = 30;
+  countdownText.innerText = `Ends in ${timeLeft}s`;
+  actionBtn.disabled = true;
+  actionBtn.style.background = '#334155';
+  actionBtn.style.color = '#94a3b8';
+  actionBtn.style.cursor = 'not-allowed';
+  actionBtn.innerText = `Wait ${timeLeft}s...`;
+  actionBtn.onclick = null;
+
+  if (adTimerInterval) clearInterval(adTimerInterval);
+
+  adTimerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft > 0) {
+      countdownText.innerText = `Ends in ${timeLeft}s`;
+      actionBtn.innerText = `Wait ${timeLeft}s...`;
+    } else {
+      clearInterval(adTimerInterval);
+      countdownText.innerText = 'Completed ✔';
+      actionBtn.disabled = false;
+      actionBtn.style.background = '#10b981';
+      actionBtn.style.color = '#ffffff';
+      actionBtn.style.cursor = 'pointer';
+
+      if (step === 1) {
+        actionBtn.innerText = 'Next Ad (2/2) →';
+        actionBtn.onclick = () => {
+          currentAdStep = 2;
+          loadSingleAdStep(2, adUrl);
+        };
+      } else {
+        actionBtn.innerText = 'Claim Coins ✔';
+        actionBtn.onclick = async () => {
+          actionBtn.disabled = true;
+          actionBtn.innerText = 'Crediting...';
+          adFrame.src = 'about:blank';
+          await claimAdReward(currentAdBox);
+          document.getElementById('ad-overlay').style.display = 'none';
+        };
+      }
+    }
+  }, 1000);
+}
+
         async function claimAdReward(adType) {
             try {
                 const res = await fetch(`${API_BASE}/api/watch-ad`, {
@@ -901,13 +924,7 @@
             }
         }
 
-        // Initialize Dashboard on Page Load
-        window.onload = async function() {
-            await loadDashboard();
-            if (appConfig && appConfig.bannerCode) {
-                renderAdminBanner(appConfig.bannerCode);
-            }
-        };
+        window.onload = loadDashboard;
     </script>
 </body>
 </html>

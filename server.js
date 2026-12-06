@@ -35,6 +35,10 @@ const userSchema = new mongoose.Schema({
     ad2NextTime: { type: Date, default: null },
     ad3Count: { type: Number, default: 0 },
     ad3NextTime: { type: Date, default: null },
+      taskVisitDate: { type: String, default: "" },
+  taskSocialDate: { type: String, default: "" },
+  taskOfferDate: { type: String, default: "" },
+  taskStoryDate: { type: String, default: "" },
     createdAt: { type: Date, default: Date.now }
 });
 
@@ -410,6 +414,53 @@ app.post('/api/admin/mark-paid', async (req, res) => {
     } catch (error) {
         res.status(500).json({ success: false, message: "Error updating withdrawal." });
     }
+});
+// API 10: COMPLETE EXTRA TASK (Visit, Social, Offer, Story)
+app.post('/api/complete-task', async (req, res) => {
+  try {
+    const { userId, taskType } = req.body;
+    const user = await AdEarnUser.findById(userId);
+    if (!user) {
+      return res.json({ success: false, message: "User not found." });
+    }
+
+    const config = (await AdEarnConfig.findOne()) || {};
+    const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+    const taskMap = {
+      visit: { dateField: 'taskVisitDate', urlField: 'taskVisitUrl', reward: 15, name: 'Visit Sponsor Link' },
+      social: { dateField: 'taskSocialDate', urlField: 'taskSocialUrl', reward: 20, name: 'Social Promotion' },
+      offer: { dateField: 'taskOfferDate', urlField: 'taskOfferUrl', reward: 50, name: 'High Reward Offer' },
+      story: { dateField: 'taskStoryDate', urlField: 'taskStoryUrl', reward: 10, name: 'Read Story' }
+    };
+
+    const task = taskMap[taskType];
+    if (!task) {
+      return res.json({ success: false, message: "Invalid Task Type." });
+    }
+
+    const configuredUrl = config[task.urlField];
+    if (!configuredUrl || !configuredUrl.startsWith('http')) {
+      return res.json({ success: false, message: "This task link is not set in Admin Panel yet." });
+    }
+
+    if (user[task.dateField] === todayIST) {
+      return res.json({ success: false, message: "You have already claimed today's reward for this task!" });
+    }
+
+    user.coins += task.reward;
+    user.totalEarned += task.reward;
+    user[task.dateField] = todayIST;
+    await user.save();
+
+    res.json({
+      success: true,
+      rewardEarned: task.reward,
+      message: `${task.name} completed! +${task.reward} Coins added.`
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error verifying task." });
+  }
 });
 
 // Serve index.html on root route
