@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>App & Survey Offers - AdEarn Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: #0b1120; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; }
+    .app-container { width: 100%; max-width: 450px; background: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+    .header { background: #0f172a; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .back-btn { background: #1e293b; border: 1px solid #334155; color: #fbbf24; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; }
+    .title { font-size: 16px; font-weight: 800; color: #10b981; }
+    .bal-pill { background: #0f172a; border: 1px solid #10b981; color: #34d399; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .info-bar { background: #0f172a; padding: 12px 15px; border-bottom: 1px solid #334155; font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .info-bar strong { color: #fbbf24; }
+    .offerwall-box { flex: 1; background: #ffffff; color: #000000; padding: 10px; min-height: 450px; overflow-x: hidden; }
+    #custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 14px; width: 100%; max-width: 340px; padding: 22px; text-align: center; }
+    .modal-title { font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+    .modal-msg { font-size: 13px; color: #e2e8f0; margin-bottom: 16px; line-height: 1.4; }
+    .modal-btn { width: 100%; padding: 11px; background: #fbbf24; color: #0f172a; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="header-left">
+      <a href="dashboard.html" class="back-btn">← Back</a>
+      <span class="title">App & Survey Wall</span>
+    </div>
+    <div class="bal-pill" onclick="syncBalance(true)" title="Tap to Refresh">🪙 <span id="liveCoins">0</span> ↻</div>
+  </div>
+
+  <div class="info-bar">
+    <strong>Automatic Verification:</strong> Complete any survey or app offer below. Coins (50 - 500) will be credited automatically once verified. Tap your coin balance at top-right to refresh.
+  </div>
+
+  <!-- CPAGRIP IN-APP OFFERWALL CONTAINER -->
+  <div class="offerwall-box">
+    <script>
+      // Attach logged-in userId automatically for CPAGrip Postback tracking
+      var tracking_id = localStorage.getItem('adearn_user_id') || '';
+    </script>
+    <script type="text/javascript" src="https://trianglerockers.com"></script>
+  </div>
+</div>
+
+<div id="custom-modal">
+  <div class="modal-box">
+    <div id="m-icon" style="font-size:36px; margin-bottom:8px;">🎉</div>
+    <div class="modal-title" id="m-title">Notice</div>
+    <div class="modal-msg" id="m-msg">Message</div>
+    <button class="modal-btn" onclick="document.getElementById('custom-modal').style.display='none'">OK</button>
+  </div>
+</div>
+
+<script>
+  const API_BASE = "https://adearn-pro.onrender.com";
+  const userId = localStorage.getItem('adearn_user_id');
+  if (!userId) window.location.href = 'index.html';
+
+  let initialCoins = 0;
+
+  function showModal(icon, title, msg) {
+    document.getElementById('m-icon').innerText = icon;
+    document.getElementById('m-title').innerText = title;
+    document.getElementById('m-msg').innerText = msg;
+    document.getElementById('custom-modal').style.display = 'flex';
+  }
+
+  async function syncBalance(showNotice = false) {
+    try {
+      const res = await fetch(`${API_BASE}/api/user/${userId}`);
+      const data = await res.json();
+      if (data.success) {
+        const currentCoins = data.user.coins || 0;
+        document.getElementById('liveCoins').innerText = currentCoins;
+
+        if (showNotice) {
+          if (currentCoins > initialCoins) {
+            const diff = currentCoins - initialCoins;
+            initialCoins = currentCoins;
+            showModal('🎉', 'Offer Verified!', `Congratulations! +${diff} Coins have been automatically added to your wallet.`);
+          } else {
+            showModal('⏳', 'Waiting for Sponsor', 'No new offer reward received yet. Complete all steps of an offer and wait 1-2 minutes.');
+          }
+        } else {
+          initialCoins = currentCoins;
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Keep CPAGrip tracking_id synced if script loads asynchronously
+  setInterval(() => {
+    if (typeof window.tracking_id !== 'undefined' && !window.tracking_id) {
+      window.tracking_id = userId;
+    }
+  }, 1000);
+
+  window.onload = () => syncBalance(false);
+</script>
+</body>
+</html>
