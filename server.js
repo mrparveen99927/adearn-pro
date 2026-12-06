@@ -35,7 +35,8 @@ const userSchema = new mongoose.Schema({
     ad2NextTime: { type: Date, default: null },
     ad3Count: { type: Number, default: 0 },
     ad3NextTime: { type: Date, default: null },
-      taskVisitDate: { type: String, default: "" },
+        taskStartTime: { type: Date, default: null },
+  taskVisitDate: { type: String, default: "" },
   taskSocialDate: { type: String, default: "" },
   taskOfferDate: { type: String, default: "" },
   taskStoryDate: { type: String, default: "" },
@@ -415,29 +416,40 @@ app.post('/api/admin/mark-paid', async (req, res) => {
         res.status(500).json({ success: false, message: "Error updating withdrawal." });
     }
 });
-// API 10: COMPLETE EXTRA TASK (Visit, Social, Offer, Story)
+// API 10A: START EXTRA TASK TIMER (Anti-Cheat Server Lock)
+app.post('/api/start-task', async (req, res) => {
+  try {
+    const { userId } = req.body;
+    const user = await AdEarnUser.findById(userId);
+    if (!user) return res.json({ success: false, message: "User not found." });
+
+    user.taskStartTime = new Date();
+    await user.save();
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error starting task." });
+  }
+});
+
+// API 10B: COMPLETE EXTRA TASK (Verifies 60s Real Time Spent)
 app.post('/api/complete-task', async (req, res) => {
   try {
     const { userId, taskType } = req.body;
     const user = await AdEarnUser.findById(userId);
-    if (!user) {
-      return res.json({ success: false, message: "User not found." });
-    }
+    if (!user) return res.json({ success: false, message: "User not found." });
 
     const config = (await AdEarnConfig.findOne()) || {};
     const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
     const taskMap = {
-      visit: { dateField: 'taskVisitDate', urlField: 'taskVisitUrl', reward: 15, name: 'Visit Sponsor Link' },
-      social: { dateField: 'taskSocialDate', urlField: 'taskSocialUrl', reward: 20, name: 'Social Promotion' },
-      offer: { dateField: 'taskOfferDate', urlField: 'taskOfferUrl', reward: 50, name: 'High Reward Offer' },
-      story: { dateField: 'taskStoryDate', urlField: 'taskStoryUrl', reward: 10, name: 'Read Story' }
+      visit: { dateField: 'taskVisitDate', urlField: 'taskVisitUrl', reward: 15, minSec: 55, name: 'Visit Sponsor Link' },
+      social: { dateField: 'taskSocialDate', urlField: 'taskSocialUrl', reward: 20, minSec: 25, name: 'Social Promotion' },
+      offer: { dateField: 'taskOfferDate', urlField: 'taskOfferUrl', reward: 50, minSec: 40, name: 'High Reward Offer' },
+      story: { dateField: 'taskStoryDate', urlField: 'taskStoryUrl', reward: 10, minSec: 25, name: 'Read Story' }
     };
 
     const task = taskMap[taskType];
-    if (!task) {
-      return res.json({ success: false, message: "Invalid Task Type." });
-    }
+    if (!task) return res.json({ success: false, message: "Invalid Task Type." });
 
     const configuredUrl = config[task.urlField];
     if (!configuredUrl || !configuredUrl.startsWith('http')) {
@@ -448,9 +460,18 @@ app.post('/api/complete-task', async (req, res) => {
       return res.json({ success: false, message: "You have already claimed today's reward for this task!" });
     }
 
+    if (!user.taskStartTime) {
+      return res.json({ success: false, message: "Please open the task link first." });
+    }
+    const elapsedSeconds = (Date.now() - new Date(user.taskStartTime).getTime()) / 1000;
+    if (elapsedSeconds < task.minSec) {
+      return res.json({ success: false, message: "Anti-Cheat Alert: Please stay on the sponsor page for full 60 seconds!" });
+    }
+
     user.coins += task.reward;
     user.totalEarned += task.reward;
     user[task.dateField] = todayIST;
+    user.taskStartTime = null;
     await user.save();
 
     res.json({
