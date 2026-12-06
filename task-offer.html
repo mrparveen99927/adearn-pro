@@ -15,6 +15,9 @@
     .bal-pill { background: #0f172a; border: 1px solid #10b981; color: #34d399; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .info-bar { background: #0f172a; padding: 12px 15px; border-bottom: 1px solid #334155; font-size: 12px; color: #cbd5e1; line-height: 1.5; }
     .info-bar strong { color: #fbbf24; }
+    .fallback-bar { background: #1e293b; padding: 10px 15px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fallback-bar span { font-size: 11px; color: #94a3b8; }
+    .direct-btn { background: #10b981; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .offerwall-box { flex: 1; background: #ffffff; color: #000000; padding: 10px; min-height: 450px; overflow-x: hidden; }
     #custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 14px; width: 100%; max-width: 340px; padding: 22px; text-align: center; }
@@ -34,13 +37,17 @@
   </div>
 
   <div class="info-bar">
-    <strong>Automatic Verification:</strong> Complete any survey or app offer below. Coins (50 - 500) will be credited automatically once verified. Tap your coin balance at top-right to refresh.
+    <strong>Automatic Verification:</strong> Complete any survey or app offer below. Coins (50 - 500) will be credited automatically once verified.
+  </div>
+
+  <div class="fallback-bar">
+    <span>Offers not visible below?</span>
+    <button class="direct-btn" onclick="openDirectWall()">Open Full Wall ↗</button>
   </div>
 
   <!-- CPAGRIP IN-APP OFFERWALL CONTAINER -->
   <div class="offerwall-box">
     <script>
-      // Attach logged-in userId automatically for CPAGrip Postback tracking
       var tracking_id = localStorage.getItem('adearn_user_id') || '';
     </script>
     <script type="text/javascript" src="https://trianglerockers.com"></script>
@@ -62,6 +69,7 @@
   if (!userId) window.location.href = 'index.html';
 
   let initialCoins = 0;
+  let adminOfferUrl = "";
 
   function showModal(icon, title, msg) {
     document.getElementById('m-icon').innerText = icon;
@@ -77,6 +85,9 @@
       if (data.success) {
         const currentCoins = data.user.coins || 0;
         document.getElementById('liveCoins').innerText = currentCoins;
+        if (data.config && data.config.taskOfferUrl) {
+          adminOfferUrl = data.config.taskOfferUrl;
+        }
 
         if (showNotice) {
           if (currentCoins > initialCoins) {
@@ -93,12 +104,14 @@
     } catch (e) {}
   }
 
-  // Keep CPAGrip tracking_id synced if script loads asynchronously
-  setInterval(() => {
-    if (typeof window.tracking_id !== 'undefined' && !window.tracking_id) {
-      window.tracking_id = userId;
+  function openDirectWall() {
+    if (adminOfferUrl && adminOfferUrl.startsWith('http')) {
+      const sep = adminOfferUrl.includes('?') ? '&' : '?';
+      window.open(`${adminOfferUrl}${sep}tracking_id=${userId}`, '_blank');
+    } else {
+      window.open(`https://cpagrip.com{userId}`, '_blank');
     }
-  }, 1000);
+  }
 
   window.onload = () => syncBalance(false);
 </script>
