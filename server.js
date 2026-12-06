@@ -483,6 +483,42 @@ app.post('/api/complete-task', async (req, res) => {
     res.status(500).json({ success: false, message: "Server error verifying task." });
   }
 });
+// API 11: OFFERWALL & SURVEY POSTBACK (100% Real Server-to-Server Verification)
+app.get('/api/offer-postback', async (req, res) => {
+  try {
+    const { userId, coins, secret } = req.query;
+
+    // Security Key check so nobody can send fake postbacks
+    const POSTBACK_SECRET = "ADEARN2026";
+    if (secret !== POSTBACK_SECRET) {
+      return res.status(403).send("Invalid Secret Key");
+    }
+
+    if (!userId || !coins || isNaN(coins)) {
+      return res.status(400).send("Missing userId or coins");
+    }
+
+    const user = await AdEarnUser.findById(userId);
+    if (!user) {
+      return res.status(404).send("User not found");
+    }
+
+    const rewardCoins = Math.floor(Number(coins));
+    if (rewardCoins <= 0) {
+      return res.status(400).send("Invalid coin amount");
+    }
+
+    user.coins += rewardCoins;
+    user.totalEarned += rewardCoins;
+    await user.save();
+
+    console.log(`✅ Postback Success: +${rewardCoins} Coins added to ${user.name}`);
+    res.status(200).send("OK");
+  } catch (error) {
+    console.error("Postback Error:", error);
+    res.status(500).send("Server Error");
+  }
+});
 
 // Serve index.html on root route
 app.get('/', (req, res) => {
