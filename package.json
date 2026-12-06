@@ -1,7 +1,7 @@
 {
-  "name": "adearn-pro-server",
+  "name": "adearn-pro",
   "version": "1.0.0",
-  "description": "Real Ad Earning & Task Backend Server",
+  "description": "AdEarn Pro Backend Server",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
