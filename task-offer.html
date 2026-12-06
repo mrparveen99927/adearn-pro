@@ -6,19 +6,18 @@
   <title>App & Survey Offers - AdEarn Pro</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background: #0b1120; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; }
-    .app-container { width: 100%; max-width: 450px; background: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
-    .header { background: #0f172a; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; }
+    body { background: #0b1120; color: #f8fafc; height: 100vh; display: flex; justify-content: center; overflow: hidden; }
+    .app-container { width: 100%; max-width: 450px; background: #1e293b; height: 100vh; display: flex; flex-direction: column; }
+    .header { background: #0f172a; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; }
     .header-left { display: flex; align-items: center; gap: 10px; }
-    .back-btn { background: #1e293b; border: 1px solid #334155; color: #fbbf24; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; }
-    .title { font-size: 16px; font-weight: 800; color: #10b981; }
+    .back-btn { background: #1e293b; border: 1px solid #334155; color: #fbbf24; padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 12px; }
+    .title { font-size: 15px; font-weight: 800; color: #10b981; }
     .bal-pill { background: #0f172a; border: 1px solid #10b981; color: #34d399; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .info-bar { background: #0f172a; padding: 12px 15px; border-bottom: 1px solid #334155; font-size: 12px; color: #cbd5e1; line-height: 1.5; }
-    .info-bar strong { color: #fbbf24; }
-    .fallback-bar { background: #1e293b; padding: 10px 15px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .fallback-bar span { font-size: 11px; color: #94a3b8; }
-    .direct-btn { background: #10b981; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .offerwall-box { flex: 1; background: #ffffff; color: #000000; padding: 10px; min-height: 450px; overflow-x: hidden; }
+    .sub-bar { background: #1e293b; padding: 8px 14px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #cbd5e1; }
+    .ext-link { color: #38bdf8; text-decoration: underline; font-weight: 700; cursor: pointer; }
+    .frame-wrap { flex: 1; background: #ffffff; position: relative; width: 100%; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
+    .loading-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #0f172a; font-weight: 700; font-size: 14px; background: #f8fafc; z-index: 1; }
     #custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 14px; width: 100%; max-width: 340px; padding: 22px; text-align: center; }
     .modal-title { font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
@@ -33,24 +32,17 @@
       <a href="dashboard.html" class="back-btn">← Back</a>
       <span class="title">App & Survey Wall</span>
     </div>
-    <div class="bal-pill" onclick="syncBalance(true)" title="Tap to Refresh">🪙 <span id="liveCoins">0</span> ↻</div>
+    <div class="bal-pill" onclick="initAndSync(true)">🪙 <span id="liveCoins">0</span> ↻</div>
   </div>
 
-  <div class="info-bar">
-    <strong>Automatic Verification:</strong> Complete any survey or app offer below. Coins (50 - 500) will be credited automatically once verified.
+  <div class="sub-bar">
+    <span>Complete offers for 50-500 Coins</span>
+    <span class="ext-link" onclick="openExternal()">Open in Browser ↗</span>
   </div>
 
-  <div class="fallback-bar">
-    <span>Offers not visible below?</span>
-    <button class="direct-btn" onclick="openDirectWall()">Open Full Wall ↗</button>
-  </div>
-
-  <!-- CPAGRIP IN-APP OFFERWALL CONTAINER -->
-  <div class="offerwall-box">
-    <script>
-      var tracking_id = localStorage.getItem('adearn_user_id') || '';
-    </script>
-    <script type="text/javascript" src="https://trianglerockers.com"></script>
+  <div class="frame-wrap">
+    <div class="loading-msg" id="loaderBox">Loading Offers... Please wait</div>
+    <iframe id="offerFrame" src="about:blank" onload="document.getElementById('loaderBox').style.display='none'"></iframe>
   </div>
 </div>
 
@@ -69,7 +61,7 @@
   if (!userId) window.location.href = 'index.html';
 
   let initialCoins = 0;
-  let adminOfferUrl = "";
+  let finalOfferUrl = "";
 
   function showModal(icon, title, msg) {
     document.getElementById('m-icon').innerText = icon;
@@ -78,42 +70,48 @@
     document.getElementById('custom-modal').style.display = 'flex';
   }
 
-  async function syncBalance(showNotice = false) {
+  async function initAndSync(isManualRefresh = false) {
     try {
       const res = await fetch(`${API_BASE}/api/user/${userId}`);
       const data = await res.json();
       if (data.success) {
         const currentCoins = data.user.coins || 0;
         document.getElementById('liveCoins').innerText = currentCoins;
-        if (data.config && data.config.taskOfferUrl) {
-          adminOfferUrl = data.config.taskOfferUrl;
-        }
 
-        if (showNotice) {
+        if (!isManualRefresh) {
+          initialCoins = currentCoins;
+          const rawUrl = (data.config && data.config.taskOfferUrl) ? data.config.taskOfferUrl.trim() : "";
+          if (!rawUrl || !rawUrl.startsWith('http')) {
+            document.getElementById('loaderBox').innerText = "Offerwall link not set in Admin Panel yet.";
+            return;
+          }
+          const sep = rawUrl.includes('?') ? '&' : '?';
+          finalOfferUrl = `${rawUrl}${sep}tracking_id=${userId}`;
+          document.getElementById('offerFrame').src = finalOfferUrl;
+        } else {
           if (currentCoins > initialCoins) {
             const diff = currentCoins - initialCoins;
             initialCoins = currentCoins;
-            showModal('🎉', 'Offer Verified!', `Congratulations! +${diff} Coins have been automatically added to your wallet.`);
+            showModal('🎉', 'Offer Verified!', `+${diff} Coins have been automatically credited to your wallet!`);
           } else {
-            showModal('⏳', 'Waiting for Sponsor', 'No new offer reward received yet. Complete all steps of an offer and wait 1-2 minutes.');
+            showModal('⏳', 'No New Reward Yet', 'Complete all steps of an offer and wait 1-2 minutes, then tap balance again.');
           }
-        } else {
-          initialCoins = currentCoins;
         }
       }
-    } catch (e) {}
-  }
-
-  function openDirectWall() {
-    if (adminOfferUrl && adminOfferUrl.startsWith('http')) {
-      const sep = adminOfferUrl.includes('?') ? '&' : '?';
-      window.open(`${adminOfferUrl}${sep}tracking_id=${userId}`, '_blank');
-    } else {
-      window.open(`https://cpagrip.com{userId}`, '_blank');
+    } catch (e) {
+      document.getElementById('loaderBox').innerText = "Connection error. Please refresh.";
     }
   }
 
-  window.onload = () => syncBalance(false);
+  function openExternal() {
+    if (finalOfferUrl) {
+      window.open(finalOfferUrl, '_blank');
+    } else {
+      showModal('⏳', 'Not Ready', 'Offer link is not configured in Admin Panel yet.');
+    }
+  }
+
+  window.onload = () => initAndSync(false);
 </script>
 </body>
 </html>
