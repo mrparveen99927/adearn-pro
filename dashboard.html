@@ -620,22 +620,21 @@
             </a>
         </div>
 
-        <!-- FULLSCREEN 2-AD CHAINING OVERLAY -->
+                <!-- IN-APP FULLSCREEN 2-AD CHAINING OVERLAY -->
         <div id="ad-overlay">
             <div class="ad-header">
                 <span class="ad-badge" id="ad-step-label">AD 1 OF 2</span>
                 <span class="ad-timer-text" id="ad-countdown">Ends in 15s</span>
             </div>
-            <div class="ad-frame-box" id="ad-content-area">
-                <h3 style="color: #fbbf24; margin-bottom: 10px;" id="ad-type-heading">Sponsor Advertisement</h3>
-                <p style="color: #94a3b8; font-size: 13px;">
-                    Please watch carefully. Your reward will be added automatically after both ads complete.
-                </p>
+            <div class="ad-frame-box" id="ad-content-area" style="padding: 0; overflow: hidden; position: relative;">
+                <iframe id="in-app-ad-frame" src="about:blank" style="width: 100%; height: 100%; border: none; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
             </div>
-            <div style="text-align: center; font-size: 12px; color: #64748b;">
-                50% Revenue Shared Directly With You
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8;">
+                <span>50% Revenue Shared With You</span>
+                <a id="ad-fallback-link" href="#" target="_blank" style="color: #38bdf8; text-decoration: underline;">Ad not loading? Tap here</a>
             </div>
         </div>
+        
 
         <!-- CUSTOM POPUP MODAL -->
         <div id="custom-modal">
