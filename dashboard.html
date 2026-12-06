@@ -476,7 +476,9 @@
                     <strong>₹<span id="user-inr">0.00</span></strong>
                 </div>
             </div>
-
+            <!-- ADMIN BANNER AD SLOT -->
+            <div id="admin-banner-slot" style="margin-bottom: 14px; text-align: center; overflow: hidden; border-radius: 10px;"></div>
+            
             <!-- 1. DAILY AD ZONE (3 BOXES) -->
             <div class="section-heading">
                 <span>1. Daily Ad Zone (10 Ads Each / Day)</span>
@@ -811,18 +813,44 @@
                 console.error('Leaderboard error', e);
             }
         }
-                // 3. Start 2-Ad Chaining Session for Ad Box 1, 2, or 3
-                function startAdSession(adType) {
+                        // Render Admin Banner / Social Bar Script Properly
+        function renderAdminBanner(code) {
+            const slot = document.getElementById('admin-banner-slot');
+            if (!code || !slot) return;
+            slot.innerHTML = code;
+            const scripts = slot.querySelectorAll('script');
+            scripts.forEach(oldScript => {
+                const newScript = document.createElement('script');
+                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                newScript.textContent = oldScript.textContent;
+                oldScript.parentNode.replaceChild(newScript, oldScript);
+            });
+        }
+
+        // 3. Start 2-Ad Chaining Session for Ad Box 1, 2, or 3
+        function startAdSession(adType) {
             const adUrl = appConfig[`ad${adType}Url`];
             if (!adUrl || !adUrl.startsWith('http')) {
                 showModal('⏳', 'Ads Updating', 'Sponsor ads for this box are being updated. Please check back in a few minutes.');
                 return;
             }
 
-            // Open real admin-configured Ad Link in new tab if available
-            const adUrl = appConfig[`ad${adType}Url`];
-            if (adUrl && adUrl.startsWith('http')) {
-                window.open(adUrl, '_blank');
+            const overlay = document.getElementById('ad-overlay');
+            const stepLabel = document.getElementById('ad-step-label');
+            const countdownEl = document.getElementById('ad-countdown');
+            const headingEl = document.getElementById('ad-type-heading');
+
+            const titles = {
+                1: 'High-Value Video Advertisement',
+                2: 'Official Sponsor Advertisement',
+                3: 'Quick Bonus Advertisement'
+            };
+
+            // Open Ad 1 in new tab
+            const adWin1 = window.open(adUrl, '_blank');
+            if (!adWin1) {
+                showModal('⚠️', 'Popup Blocked', 'Please allow popups in your browser settings to watch sponsor ads.');
+                return;
             }
 
             headingEl.innerText = titles[adType] || 'Sponsor Advertisement';
@@ -838,16 +866,14 @@
                 if (timeLeft > 0) {
                     countdownEl.innerText = `Ad ${adStep} ends in ${timeLeft}s`;
                 } else if (adStep === 1) {
-                    // Trigger Ad 2 automatically
+                    // Open Ad 2 automatically after 15s
                     adStep = 2;
                     timeLeft = 15;
                     stepLabel.innerText = 'AD 2 OF 2';
                     countdownEl.innerText = `Ad 2 ends in ${timeLeft}s`;
-                    if (adUrl && adUrl.startsWith('http')) {
-                        window.open(adUrl, '_blank');
-                    }
+                    window.open(adUrl, '_blank');
                 } else {
-                    // Both ads finished -> Claim real reward from server
+                    // Both ads finished -> Credit coins from server
                     clearInterval(timer);
                     countdownEl.innerText = 'Crediting coins...';
                     await claimAdReward(adType);
@@ -883,7 +909,12 @@
         }
 
         // Initialize Dashboard on Page Load
-        window.onload = loadDashboard;
+        window.onload = async function() {
+            await loadDashboard();
+            if (appConfig && appConfig.bannerCode) {
+                renderAdminBanner(appConfig.bannerCode);
+            }
+        };
     </script>
 </body>
 </html>
