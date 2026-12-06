@@ -826,7 +826,7 @@
             });
         }
 
-        // 3. Start 2-Ad Chaining Session for Ad Box 1, 2, or 3
+                // 3. Start In-App 2-Ad Chaining Session (No New Tab Needed)
         function startAdSession(adType) {
             const adUrl = appConfig[`ad${adType}Url`];
             if (!adUrl || !adUrl.startsWith('http')) {
@@ -837,22 +837,14 @@
             const overlay = document.getElementById('ad-overlay');
             const stepLabel = document.getElementById('ad-step-label');
             const countdownEl = document.getElementById('ad-countdown');
-            const headingEl = document.getElementById('ad-type-heading');
+            const adFrame = document.getElementById('in-app-ad-frame');
+            const fallbackLink = document.getElementById('ad-fallback-link');
 
-            const titles = {
-                1: 'High-Value Video Advertisement',
-                2: 'Official Sponsor Advertisement',
-                3: 'Quick Bonus Advertisement'
-            };
+            // Load Ad 1 directly inside the app screen
+            const cacheBuster1 = (adUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+            adFrame.src = adUrl + cacheBuster1;
+            fallbackLink.href = adUrl;
 
-            // Open Ad 1 in new tab
-            const adWin1 = window.open(adUrl, '_blank');
-            if (!adWin1) {
-                showModal('⚠️', 'Popup Blocked', 'Please allow popups in your browser settings to watch sponsor ads.');
-                return;
-            }
-
-            headingEl.innerText = titles[adType] || 'Sponsor Advertisement';
             overlay.style.display = 'flex';
 
             let adStep = 1;
@@ -865,22 +857,24 @@
                 if (timeLeft > 0) {
                     countdownEl.innerText = `Ad ${adStep} ends in ${timeLeft}s`;
                 } else if (adStep === 1) {
-                    // Open Ad 2 automatically after 15s
+                    // Load Ad 2 inside the same app screen after 15s
                     adStep = 2;
                     timeLeft = 15;
                     stepLabel.innerText = 'AD 2 OF 2';
                     countdownEl.innerText = `Ad 2 ends in ${timeLeft}s`;
-                    window.open(adUrl, '_blank');
+                    const cacheBuster2 = (adUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+                    adFrame.src = adUrl + cacheBuster2;
                 } else {
-                    // Both ads finished -> Credit coins from server
+                    // Both ads finished -> Stop frame, credit coins & return to Dashboard
                     clearInterval(timer);
                     countdownEl.innerText = 'Crediting coins...';
+                    adFrame.src = 'about:blank';
                     await claimAdReward(adType);
                     overlay.style.display = 'none';
                 }
             }, 1000);
         }
-
+        
         async function claimAdReward(adType) {
             try {
                 const res = await fetch(`${API_BASE}/api/watch-ad`, {
