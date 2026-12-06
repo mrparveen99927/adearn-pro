@@ -170,6 +170,11 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+// Serve dashboard.html explicitly
+app.get('/dashboard.html', (req, res) => {
+    res.sendFile(path.join(__dirname, 'dashboard.html'));
+});
+
 // Start Server on Port 10000
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
