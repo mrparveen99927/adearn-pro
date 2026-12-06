@@ -40,15 +40,34 @@ const userSchema = new mongoose.Schema({
 
 const AdEarnUser = mongoose.model('AdEarnUser', userSchema);
 
-// 2. Admin Config Schema
+// 2. Admin Config Schema (Ads, Banners, Tasks & Settings)
 const configSchema = new mongoose.Schema({
     dailyAdLimit: { type: Number, default: 10 },
     ad1Url: { type: String, default: "" },
     ad2Url: { type: String, default: "" },
-    ad3Url: { type: String, default: "" }
+    ad3Url: { type: String, default: "" },
+    bannerCode: { type: String, default: "" },
+    taskVisitUrl: { type: String, default: "" },
+    taskSocialUrl: { type: String, default: "" },
+    taskOfferUrl: { type: String, default: "" },
+    taskStoryUrl: { type: String, default: "" },
+    minWithdraw: { type: Number, default: 1000 },
+    adminPassword: { type: String, default: "admin123" }
 });
 
 const AdEarnConfig = mongoose.model('AdEarnConfig', configSchema);
+
+// 3. Withdrawal Schema
+const withdrawalSchema = new mongoose.Schema({
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdEarnUser' },
+    userName: { type: String, required: true },
+    upiId: { type: String, required: true },
+    coins: { type: Number, required: true },
+    status: { type: String, default: "Pending" },
+    createdAt: { type: Date, default: Date.now }
+});
+
+const AdEarnWithdrawal = mongoose.model('AdEarnWithdrawal', withdrawalSchema);
 
 // Helper: Generate unique 6-character Referral Code
 function generateReferralCode(name) {
@@ -227,6 +246,12 @@ app.post('/api/watch-ad', async (req, res) => {
             return res.json({ success: false, message: "Invalid Ad Box." });
         }
 
+        // Security Check: Ensure Admin has configured a real Ad URL before rewarding
+        const configuredUrl = config[`ad${adNum}Url`];
+        if (!configuredUrl || !configuredUrl.startsWith('http')) {
+            return res.json({ success: false, message: "Ad campaign is currently updating. Please try again shortly." });
+        }
+
         const countKey = `ad${adNum}Count`;
         const timeKey = `ad${adNum}NextTime`;
 
@@ -270,6 +295,120 @@ app.get('/api/leaderboard', async (req, res) => {
         res.json({ success: true, leaders });
     } catch (error) {
         res.status(500).json({ success: false, message: "Error loading leaderboard." });
+    }
+});
+
+// ================= ADMIN CPANEL APIs =================
+
+// API 6: ADMIN OVERVIEW (4 Stats, Users List, Config & Withdrawals)
+app.get('/api/admin/overview', async (req, res) => {
+    try {
+        const users = await AdEarnUser.find().sort({ createdAt: -1 });
+        const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+        let totalEarned = 0;
+        let activeToday = 0;
+
+        users.forEach(u => {
+            totalEarned += (u.totalEarned || 0);
+            if (u.lastAdResetDate === todayIST) {
+                activeToday++;
+            }
+        });
+
+        const withdrawals = await AdEarnWithdrawal.find().sort({ createdAt: -1 });
+        const pendingWithdrawals = withdrawals.filter(w => w.status === 'Pending').length;
+
+        let config = await AdEarnConfig.findOne();
+        if (!config) {
+            config = await AdEarnConfig.create({});
+        }
+
+        res.json({
+            success: true,
+            stats: {
+                totalUsers: users.length,
+                activeToday,
+                totalEarned,
+                pendingWithdrawals
+            },
+            users,
+            config,
+            withdrawals
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Error loading admin overview." });
+    }
+});
+
+// API 7: ADMIN SAVE CONFIG (Ad Links, Banner Code, Tasks & Limits)
+app.post('/api/admin/save-config', async (req, res) => {
+    try {
+        let config = await AdEarnConfig.findOne();
+        if (!config) {
+            config = new AdEarnConfig();
+        }
+
+        const fields = [
+            'ad1Url', 'ad2Url', 'ad3Url', 'dailyAdLimit', 'bannerCode',
+            'taskVisitUrl', 'taskSocialUrl', 'taskOfferUrl', 'taskStoryUrl',
+            'minWithdraw', 'adminPassword'
+        ];
+
+        fields.forEach(field => {
+            if (req.body[field] !== undefined) {
+                config[field] = req.body[field];
+            }
+        });
+
+        await config.save();
+        res.json({ success: true, message: "Configuration saved successfully." });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Error saving admin configuration." });
+    }
+});
+
+// API 8: ADMIN UPDATE USER (Adjust Coins / Reset Password)
+app.post('/api/admin/update-user', async (req, res) => {
+    try {
+        const { userId, coinAdjust, newPassword } = req.body;
+        const user = await AdEarnUser.findById(userId);
+        if (!user) {
+            return res.json({ success: false, message: "User not found." });
+        }
+
+        if (coinAdjust && !isNaN(coinAdjust)) {
+            user.coins = Math.max(0, user.coins + Number(coinAdjust));
+            if (Number(coinAdjust) > 0) {
+                user.totalEarned += Number(coinAdjust);
+            }
+        }
+
+        if (newPassword && newPassword.trim() !== "") {
+            user.password = newPassword.trim();
+        }
+
+        await user.save();
+        res.json({ success: true, message: "User updated successfully." });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Error updating user." });
+    }
+});
+
+// API 9: ADMIN MARK WITHDRAWAL PAID
+app.post('/api/admin/mark-paid', async (req, res) => {
+    try {
+        const { withdrawId } = req.body;
+        const withdrawal = await AdEarnWithdrawal.findById(withdrawId);
+        if (!withdrawal) {
+            return res.json({ success: false, message: "Withdrawal request not found." });
+        }
+
+        withdrawal.status = "Paid";
+        await withdrawal.save();
+        res.json({ success: true, message: "Marked as Paid." });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Error updating withdrawal." });
     }
 });
 

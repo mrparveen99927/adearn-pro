@@ -812,17 +812,12 @@
             }
         }
                 // 3. Start 2-Ad Chaining Session for Ad Box 1, 2, or 3
-        function startAdSession(adType) {
-            const overlay = document.getElementById('ad-overlay');
-            const stepLabel = document.getElementById('ad-step-label');
-            const countdownEl = document.getElementById('ad-countdown');
-            const headingEl = document.getElementById('ad-type-heading');
-
-            const titles = {
-                1: 'High-Value Video Advertisement',
-                2: 'Official Sponsor Advertisement',
-                3: 'Quick Bonus Advertisement'
-            };
+                function startAdSession(adType) {
+            const adUrl = appConfig[`ad${adType}Url`];
+            if (!adUrl || !adUrl.startsWith('http')) {
+                showModal('⏳', 'Ads Updating', 'Sponsor ads for this box are being updated. Please check back in a few minutes.');
+                return;
+            }
 
             // Open real admin-configured Ad Link in new tab if available
             const adUrl = appConfig[`ad${adType}Url`];

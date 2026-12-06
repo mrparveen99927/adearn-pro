@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AdEarn Pro - Admin CPanel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: #1e293b;
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 40px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Admin Login Lock Screen */
+        #admin-lock-screen {
+            position: fixed;
+            inset: 0;
+            background: #0b1120;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lock-box {
+            background: #1e293b;
+            border: 1px solid #f59e0b;
+            border-radius: 16px;
+            padding: 25px 20px;
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .lock-box h2 {
+            color: #fbbf24;
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+        .lock-box p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        /* Top Header with 3-Line Menu */
+        .top-header {
+            background: #0f172a;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .menu-btn {
+            background: #1e293b;
+            border: 1px solid #f59e0b;
+            color: #fbbf24;
+            font-size: 20px;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .app-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #fbbf24;
+        }
+        .refresh-btn {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Side Drawer Slider */
+        #admin-drawer {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 999;
+            display: none;
+        }
+        .drawer-content {
+            width: 270px;
+            height: 100%;
+            background: #0f172a;
+            border-right: 1px solid #334155;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .drawer-header {
+            border-bottom: 1px solid #334155;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .drawer-header h3 {
+            color: #fbbf24;
+            font-size: 18px;
+        }
+        .drawer-item {
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            color: #e2e8f0;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: block;
+        }
+        .drawer-item.active {
+            background: #f59e0b;
+            color: #0f172a;
+            border-color: #fbbf24;
+        }
+
+        /* Main Content & 4 Summary Boxes */
+        .main-content {
+            padding: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .stat-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+        .stat-box span {
+            font-size: 11px;
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .stat-box strong {
+            font-size: 20px;
+            color: #fbbf24;
+            font-weight: 800;
+        }
+                /* Section Visibility Control */
+        .admin-section {
+            display: none;
+        }
+        .admin-section.active {
+            display: block;
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 12px;
+            border-left: 4px solid #f59e0b;
+            padding-left: 10px;
+        }
+        .card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        /* Form Inputs & Buttons */
+        .input-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 13px;
+            outline: none;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #f59e0b;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-gold {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            border-radius: 8px;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* User List & Detail Modal */
+        .user-row {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .user-row:active {
+            border-color: #fbbf24;
+        }
+        .badge-paid {
+            background: #10b981;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-pending {
+            background: #f59e0b;
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Custom Modal & User Detail Popup */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 360px;
+            padding: 20px;
+            text-align: center;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 8px;
+        }
+        .modal-msg {
+            font-size: 13px;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <!-- ADMIN LOGIN LOCK SCREEN -->
+    <div id="admin-lock-screen">
+        <div class="lock-box">
+            <h2>🔐 Admin CPanel</h2>
+            <p>Enter Secret Admin Password to Manage AdEarn Pro</p>
+            <div class="input-group">
+                <input type="password" id="admin-pass-input" placeholder="Enter Admin Password">
+            </div>
+            <button class="btn-gold" onclick="unlockAdmin()">Access CPanel</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- TOP HEADER -->
+        <div class="top-header">
+            <div class="header-left">
+                <button class="menu-btn" onclick="toggleAdminDrawer(true)">☰</button>
+                <span class="app-title">Admin CPanel</span>
+            </div>
+            <button class="refresh-btn" onclick="loadAdminData()">↻ Refresh</button>
+        </div>
+
+        <!-- SIDE DRAWER SLIDER -->
+        <div id="admin-drawer" onclick="toggleAdminDrawer(false)">
+            <div class="drawer-content" onclick="event.stopPropagation()">
+                <div>
+                    <div class="drawer-header">
+                        <h3>⚙️ Control Menu</h3>
+                        <p style="font-size:11px; color:#94a3b8;">Select a section to manage</p>
+                    </div>
+                    <button class="drawer-item active" id="nav-sec-dashboard" onclick="switchSection('sec-dashboard', this)">📊 Dashboard & Users List</button>
+                    <button class="drawer-item" id="nav-sec-ads" onclick="switchSection('sec-ads', this)">📺 Ad & Banner Controller</button>
+                    <button class="drawer-item" id="nav-sec-tasks" onclick="switchSection('sec-tasks', this)">🎯 Extra Tasks Controller</button>
+                    <button class="drawer-item" id="nav-sec-withdraw" onclick="switchSection('sec-withdraw', this)">💸 Withdrawal Requests</button>
+                    <button class="drawer-item" id="nav-sec-settings" onclick="switchSection('sec-settings', this)">🔐 App & Security Settings</button>
+                </div>
+                <button class="btn-gold" style="background:#ef4444; color:#fff;" onclick="lockAdmin()">🔒 Lock Admin Panel</button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+
+            <!-- SECTION 1: DASHBOARD & LIVE USERS LIST (DEFAULT ACTIVE) -->
+            <div id="sec-dashboard" class="admin-section active">
+                <div class="section-title">Live Platform Overview</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span>Total Users</span>
+                        <strong id="stat-total-users">0</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span>Active Today</span>
+                        <strong id="stat-active-users" style="color:#10b981;">0</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span>Total Earned (Coins)</span>
+                        <strong id="stat-total-earned" style="color:#38bdf8;">0</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span>Pending Payouts</span>
+                        <strong id="stat-pending-payouts" style="color:#f59e0b;">0</strong>
+                    </div>
+                </div>
+
+                <div class="section-title">Registered Users List (Tap to Manage)</div>
+                <div class="input-group">
+                    <input type="text" id="user-search" placeholder="Search user by Name, Mobile or Gmail..." onkeyup="filterUsers()">
+                </div>
+                <div id="users-list-container">
+                    <div style="text-align:center; color:#94a3b8; font-size:13px; padding:15px;">Loading users...</div>
+                </div>
+            </div>
+                        <!-- SECTION 2: AD & BANNER CONTROLLER -->
+            <div id="sec-ads" class="admin-section">
+                <div class="section-title">1. Direct Ad Links (3 Dashboard Boxes)</div>
+                <div class="card">
+                    <div class="input-group">
+                        <label>Box 1: Video Ad Direct Link (8-13 Coins)</label>
+                        <input type="url" id="cfg-ad1-url" placeholder="https://your-monetag-or-adsterra-link.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Box 2: Sponsor Ad Direct Link (5-9 Coins)</label>
+                        <input type="url" id="cfg-ad2-url" placeholder="https://your-ad-network-link.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Box 3: Bonus Ad Direct Link (4-7 Coins)</label>
+                        <input type="url" id="cfg-ad3-url" placeholder="https://your-ad-network-link.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Daily Ad Limit Per Box (Default: 10)</label>
+                        <input type="number" id="cfg-daily-limit" value="10">
+                    </div>
+                </div>
+
+                <div class="section-title">2. Banner Ad Script / HTML Code</div>
+                <div class="card">
+                    <div class="input-group">
+                        <label>Top/Bottom Banner Ad Code (Monetag/Adsterra)</label>
+                        <textarea id="cfg-banner-code" rows="4" placeholder="Paste your <script> or <iframe> banner code here..."></textarea>
+                    </div>
+                    <button class="btn-primary" onclick="saveAdminConfig()">💾 Save Ad & Banner Settings</button>
+                </div>
+            </div>
+
+            <!-- SECTION 3: EXTRA TASKS CONTROLLER -->
+            <div id="sec-tasks" class="admin-section">
+                <div class="section-title">Manage 4 Extra Task Links & Rewards</div>
+                <div class="card">
+                    <div class="input-group">
+                        <label>Task 1: Visit Sponsor Link URL (+15 Coins)</label>
+                        <input type="url" id="cfg-task-visit" placeholder="https://sponsor-website.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Task 2: Social Promotion / Telegram / YouTube URL (+20 Coins)</label>
+                        <input type="url" id="cfg-task-social" placeholder="https://t.me">
+                    </div>
+                    <div class="input-group">
+                        <label>Task 3: High Reward App/Survey Offer URL (50+ Coins)</label>
+                        <input type="url" id="cfg-task-offer" placeholder="https://offerwall-link.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Task 4: Read Story / Blog Page URL (+10 Coins)</label>
+                        <input type="url" id="cfg-task-story" placeholder="https://your-blog-article.com">
+                    </div>
+                    <button class="btn-primary" onclick="saveAdminConfig()">💾 Save All Task Links</button>
+                </div>
+            </div>
+
+            <!-- SECTION 4: WITHDRAWAL REQUESTS -->
+            <div id="sec-withdraw" class="admin-section">
+                <div class="section-title">User UPI Withdrawal Requests</div>
+                <div id="withdrawals-container">
+                    <div style="text-align:center; color:#94a3b8; font-size:13px; padding:15px;">No withdrawal requests yet.</div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: APP & SECURITY SETTINGS -->
+            <div id="sec-settings" class="admin-section">
+                <div class="section-title">App Limits & Admin Password</div>
+                <div class="card">
+                    <div class="input-group">
+                        <label>Minimum Withdrawal Coins (1000 Coins = ₹10)</label>
+                        <input type="number" id="cfg-min-withdraw" value="1000">
+                    </div>
+                    <div class="input-group">
+                        <label>Change Admin Secret Password</label>
+                        <input type="text" id="cfg-admin-pass" placeholder="Enter new admin password">
+                    </div>
+                    <button class="btn-gold" onclick="saveAdminConfig()">💾 Update Security Settings</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- USER DETAIL & EDIT MODAL -->
+    <div id="user-detail-modal" class="modal-overlay">
+        <div class="modal-box" style="text-align:left;">
+            <div class="modal-title" style="text-align:center;" id="ud-name">User Details</div>
+            <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;" id="ud-contact">Mobile / Gmail</p>
+            <p style="font-size:13px; color:#38bdf8; margin-bottom:12px;">Current Coins: <strong id="ud-coins">0</strong></p>
+            <div class="input-group">
+                <label>Add or Deduct Coins (Use - for deduct, e.g. -50)</label>
+                <input type="number" id="ud-coin-adjust" placeholder="e.g. 100 or -50">
+            </div>
+            <div class="input-group">
+                <label>Reset User Password (Optional)</label>
+                <input type="text" id="ud-new-pass" placeholder="Enter new password for user">
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+                <button class="btn-primary" onclick="updateUserByAdmin()">Save Changes</button>
+                <button class="btn-gold" style="background:#475569; color:#fff;" onclick="closeUserModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM NOTICE MODAL -->
+    <div id="admin-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div style="font-size:36px; margin-bottom:8px;" id="am-icon">✅</div>
+            <div class="modal-title" id="am-title">Success</div>
+            <div class="modal-msg" id="am-msg">Saved successfully.</div>
+            <button class="btn-gold" onclick="document.getElementById('admin-modal').style.display='none'">OK</button>
+        </div>
+    </div>
+        <script>
+        const API_BASE = "https://adearn-pro.onrender.com";
+        let allUsersList = [];
+        let selectedUserId = null;
+
+        // Default Admin Password (Can be changed in Settings)
+        function getSavedAdminPass() {
+            return localStorage.getItem('adearn_admin_pass') || 'admin123';
+        }
+
+        // Check if already unlocked in this session
+        if (sessionStorage.getItem('adearn_admin_unlocked') === 'true') {
+            document.getElementById('admin-lock-screen').style.display = 'none';
+        }
+
+        function unlockAdmin() {
+            const entered = document.getElementById('admin-pass-input').value.trim();
+            if (entered === getSavedAdminPass()) {
+                sessionStorage.setItem('adearn_admin_unlocked', 'true');
+                document.getElementById('admin-lock-screen').style.display = 'none';
+                loadAdminData();
+            } else {
+                showAdminModal('❌', 'Access Denied', 'Incorrect Admin Password.');
+            }
+        }
+
+        function lockAdmin() {
+            sessionStorage.removeItem('adearn_admin_unlocked');
+            window.location.reload();
+        }
+
+        function toggleAdminDrawer(open) {
+            document.getElementById('admin-drawer').style.display = open ? 'block' : 'none';
+        }
+
+        // Switch Sections (Shows clicked section and hides others)
+        function switchSection(sectionId, btnEl) {
+            document.querySelectorAll('.admin-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.drawer-item').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(sectionId).classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+            toggleAdminDrawer(false);
+        }
+
+        function showAdminModal(icon, title, msg) {
+            document.getElementById('am-icon').innerText = icon;
+            document.getElementById('am-title').innerText = title;
+            document.getElementById('am-msg').innerText = msg;
+            document.getElementById('admin-modal').style.display = 'flex';
+        }
+
+        // Load All Stats, Users, Config & Withdrawals from Server
+        async function loadAdminData() {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/overview`);
+                const data = await res.json();
+
+                if (!data.success) {
+                    return showAdminModal('⚠️', 'Error', data.message || 'Unable to fetch admin data.');
+                }
+
+                // Update 4 Summary Boxes
+                document.getElementById('stat-total-users').innerText = data.stats.totalUsers || 0;
+                document.getElementById('stat-active-users').innerText = data.stats.activeToday || 0;
+                document.getElementById('stat-total-earned').innerText = data.stats.totalEarned || 0;
+                document.getElementById('stat-pending-payouts').innerText = data.stats.pendingWithdrawals || 0;
+
+                // Render Users List
+                allUsersList = data.users || [];
+                renderUsersList(allUsersList);
+
+                // Populate Config Inputs
+                const cfg = data.config || {};
+                document.getElementById('cfg-ad1-url').value = cfg.ad1Url || '';
+                document.getElementById('cfg-ad2-url').value = cfg.ad2Url || '';
+                document.getElementById('cfg-ad3-url').value = cfg.ad3Url || '';
+                document.getElementById('cfg-daily-limit').value = cfg.dailyAdLimit || 10;
+                document.getElementById('cfg-banner-code').value = cfg.bannerCode || '';
+                document.getElementById('cfg-task-visit').value = cfg.taskVisitUrl || '';
+                document.getElementById('cfg-task-social').value = cfg.taskSocialUrl || '';
+                document.getElementById('cfg-task-offer').value = cfg.taskOfferUrl || '';
+                document.getElementById('cfg-task-story').value = cfg.taskStoryUrl || '';
+                document.getElementById('cfg-min-withdraw').value = cfg.minWithdraw || 1000;
+
+                if (cfg.adminPassword) {
+                    localStorage.setItem('adearn_admin_pass', cfg.adminPassword);
+                }
+
+                // Render Withdrawals
+                renderWithdrawals(data.withdrawals || []);
+            } catch (err) {
+                showAdminModal('📡', 'Connection Issue', 'Could not reach server. Please refresh.');
+            }
+        }
+
+        function renderUsersList(users) {
+            const container = document.getElementById('users-list-container');
+            if (!users || users.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:15px;">No registered users found.</div>';
+                return;
+            }
+
+            let html = '';
+            users.forEach(u => {
+                html += `
+                    <div class="user-row" onclick="openUserDetail('${u._id}')">
+                        <div>
+                            <div style="font-size:14px; font-weight:700; color:#f8fafc;">${u.name}</div>
+                            <div style="font-size:11px; color:#94a3b8;">${u.mobile} • ${u.email}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:13px; font-weight:800; color:#10b981;">${u.coins} Coins</div>
+                            <div style="font-size:10px; color:#fbbf24;">Tap to Edit</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function filterUsers() {
+            const q = document.getElementById('user-search').value.toLowerCase();
+            const filtered = allUsersList.filter(u =>
+                (u.name && u.name.toLowerCase().includes(q)) ||
+                (u.mobile && u.mobile.includes(q)) ||
+                (u.email && u.email.toLowerCase().includes(q))
+            );
+            renderUsersList(filtered);
+        }
+                function openUserDetail(id) {
+            const user = allUsersList.find(u => u._id === id);
+            if (!user) return;
+            selectedUserId = id;
+            document.getElementById('ud-name').innerText = user.name;
+            document.getElementById('ud-contact').innerText = `Mobile: ${user.mobile} | Gmail: ${user.email} | Ref: ${user.myReferralCode}`;
+            document.getElementById('ud-coins').innerText = user.coins;
+            document.getElementById('ud-coin-adjust').value = '';
+            document.getElementById('ud-new-pass').value = '';
+            document.getElementById('user-detail-modal').style.display = 'flex';
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-detail-modal').style.display = 'none';
+            selectedUserId = null;
+        }
+
+        async function updateUserByAdmin() {
+            if (!selectedUserId) return;
+            const coinAdjust = Number(document.getElementById('ud-coin-adjust').value || 0);
+            const newPassword = document.getElementById('ud-new-pass').value.trim();
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/update-user`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: selectedUserId, coinAdjust, newPassword })
+                });
+                const data = await res.json();
+                closeUserModal();
+
+                if (data.success) {
+                    showAdminModal('✅', 'User Updated', 'User balance/password updated successfully.');
+                    loadAdminData();
+                } else {
+                    showAdminModal('❌', 'Error', data.message || 'Failed to update user.');
+                }
+            } catch (err) {
+                closeUserModal();
+                showAdminModal('⚠️', 'Server Error', 'Could not update user.');
+            }
+        }
+
+        // Save All Ad Links, Banner Code, Tasks & Settings
+        async function saveAdminConfig() {
+            const newAdminPass = document.getElementById('cfg-admin-pass').value.trim();
+            const payload = {
+                ad1Url: document.getElementById('cfg-ad1-url').value.trim(),
+                ad2Url: document.getElementById('cfg-ad2-url').value.trim(),
+                ad3Url: document.getElementById('cfg-ad3-url').value.trim(),
+                dailyAdLimit: Number(document.getElementById('cfg-daily-limit').value || 10),
+                bannerCode: document.getElementById('cfg-banner-code').value.trim(),
+                taskVisitUrl: document.getElementById('cfg-task-visit').value.trim(),
+                taskSocialUrl: document.getElementById('cfg-task-social').value.trim(),
+                taskOfferUrl: document.getElementById('cfg-task-offer').value.trim(),
+                taskStoryUrl: document.getElementById('cfg-task-story').value.trim(),
+                minWithdraw: Number(document.getElementById('cfg-min-withdraw').value || 1000)
+            };
+
+            if (newAdminPass) {
+                payload.adminPassword = newAdminPass;
+                localStorage.setItem('adearn_admin_pass', newAdminPass);
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/save-config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('cfg-admin-pass').value = '';
+                    showAdminModal('💾', 'Settings Saved!', 'Your Ad Links and App Settings are now live.');
+                } else {
+                    showAdminModal('❌', 'Save Failed', data.message || 'Could not save settings.');
+                }
+            } catch (err) {
+                showAdminModal('⚠️', 'Server Error', 'Failed to reach server.');
+            }
+        }
+
+        function renderWithdrawals(list) {
+            const container = document.getElementById('withdrawals-container');
+            if (!list || list.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:15px;">No withdrawal requests yet.</div>';
+                return;
+            }
+
+            let html = '';
+            list.forEach(w => {
+                const isPaid = w.status === 'Paid';
+                html += `
+                    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-size:14px; font-weight:700; color:#fff;">${w.userName} (₹${(w.coins / 100).toFixed(2)})</div>
+                            <div style="font-size:12px; color:#38bdf8;">UPI: ${w.upiId}</div>
+                            <div style="font-size:11px; color:#94a3b8;">${w.coins} Coins</div>
+                        </div>
+                        <div>
+                            ${isPaid
+                                ? '<span class="badge-paid">Paid ✓</span>'
+                                : `<button class="btn-primary" style="padding:8px 12px; font-size:12px;" onclick="markWithdrawalPaid('${w._id}')">Mark Paid</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        async function markWithdrawalPaid(withdrawId) {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/mark-paid`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ withdrawId })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showAdminModal('✅', 'Marked Paid', 'Withdrawal status updated to Paid.');
+                    loadAdminData();
+                }
+            } catch (err) {
+                showAdminModal('⚠️', 'Error', 'Could not update status.');
+            }
+        }
+
+        // Load data automatically if already unlocked
+        if (sessionStorage.getItem('adearn_admin_unlocked') === 'true') {
+            loadAdminData();
+        }
+    </script>
+</body>
+</html>
