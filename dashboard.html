@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AdEarn Pro - Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 450px;
+      background-color: #1e293b;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 130px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Top Header with 3-Line Menu */
+    .top-header {
+      background: #0f172a;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #fbbf24;
+      font-size: 20px;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .wallet-pill {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      border: 1px solid #60a5fa;
+    }
+
+    /* Side Drawer Menu */
+    #side-drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 999;
+      display: none;
+    }
+
+    .drawer-content {
+      width: 260px;
+      height: 100%;
+      background: #0f172a;
+      border-right: 1px solid #334155;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .drawer-header {
+      border-bottom: 1px solid #334155;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+
+    .drawer-header h3 {
+      color: #fbbf24;
+      font-size: 18px;
+    }
+
+    .drawer-header p {
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .drawer-link {
+      display: block;
+      padding: 12px 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #1e293b;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 12px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main-content {
+      padding: 15px;
+    }
+
+    /* Balance Summary Strip */
+    .balance-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #3b82f6;
+    }
+
+    .bal-info span {
+      font-size: 12px;
+      color: #bfdbfe;
+      display: block;
+    }
+
+    .bal-info strong {
+      font-size: 24px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .bal-inr {
+      text-align: right;
+    }
+
+    .bal-inr span {
+      font-size: 11px;
+      color: #fde047;
+      display: block;
+    }
+
+    .bal-inr strong {
+      font-size: 18px;
+      color: #fde047;
+    }
+
+    /* 3 Ad Boxes Row */
+    .section-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .three-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .ad-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ad-box.top-earning {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #1e1b18 0%, #0f172a 100%);
+    }
+
+    .ad-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .ad-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 3px;
+    }
+
+    .ad-box-rate {
+      font-size: 11px;
+      color: #fbbf24;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ad-box-count {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .watch-btn {
+      width: 100%;
+      padding: 8px 4px;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+    }
+
+    .watch-btn.btn-2 {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    .watch-btn.btn-3 {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+    }
+
+    .watch-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Task Cards */
+    .card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 15px;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .action-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Bottom 5-Option Navigation Menu */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 450px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      z-index: 300;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 600;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #fbbf24;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    /* Ad Overlay & Custom Modal */
+    #ad-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 450px;
+      margin: 0 auto;
+      background: #000;
+      z-index: 8888;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .ad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+
+    .ad-badge {
+      background: #f59e0b;
+      color: #000;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .ad-timer-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .ad-frame-box {
+      flex: 1;
+      margin: 15px 0;
+      background: #111827;
+      border: 2px dashed #334155;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #custom-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 340px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-icon { font-size: 40px; margin-bottom: 10px; }
+    .modal-title { font-size: 19px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+    .modal-msg { font-size: 14px; color: #e2e8f0; margin-bottom: 18px; line-height: 1.5; }
+    .modal-close-btn {
+      width: 100%; padding: 11px; background: #fbbf24; color: #0f172a;
+      border: none; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- TOP HEADER WITH 3-LINE MENU -->
+    <div class="top-header">
+      <div class="header-left">
+        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+        <span class="app-title">AdEarn Pro</span>
+      </div>
+      <div class="wallet-pill">🪙 <span id="top-coins">0</span></div>
+    </div>
+
+    <!-- SIDE DRAWER MENU -->
+    <div id="side-drawer" onclick="toggleDrawer(false)">
+      <div class="drawer-content" onclick="event.stopPropagation()">
+        <div>
+          <div class="drawer-header">
+            <h3 id="drawer-name">User</h3>
+            <p id="drawer-phone">+91 XXXXXXXXXX</p>
+          </div>
+          <a href="dashboard.html" class="drawer-link">🏠 Home Dashboard</a>
+          <a href="profile.html" class="drawer-link">👤 Profile, Transfer & Withdraw</a>
+          <a href="bonus.html" class="drawer-link">🎁 Daily Check Bonus</a>
+          <a href="refer.html" class="drawer-link">🤝 Refer & Earn</a>
+          <a href="profit.html" class="drawer-link">📊 Profit Details</a>
+          <a href="coming-soon.html" class="drawer-link">🚀 Coming Soon</a>
+        </div>
+        <button class="logout-btn" onclick="logoutUser()">Logout Account</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- BALANCE SUMMARY -->
+      <div class="balance-card">
+        <div class="bal-info">
+          <span>Total Balance (100 Coins = ₹1)</span>
+          <strong><span id="user-coins">0</span> Coins</strong>
+        </div>
+        <div class="bal-inr">
+          <span>INR Value</span>
+          <strong>₹<span id="user-inr">0.00</span></strong>
+        </div>
+      </div>
+
+      <!-- 1. 3 AD BOXES ROW -->
+      <div class="section-heading">1. Daily Ad Zone (10 Ads Each / Day)</div>
+      <div class="three-boxes-grid">
+
+        <!-- BOX 1 -->
+        <div class="ad-box top-earning">
+          <div class="ad-icon">🎬</div>
+          <div class="ad-box-title">Video Ad</div>
+          <div class="ad-box-rate">8 - 13 Coins</div>
+          <div class="ad-box-count" id="count-ad1">0 / 10</div>
+          <button class="watch-btn" id="btn-ad1" onclick="startAdSession(1)">Watch Ad</button>
+        </div>
+
+        <!-- BOX 2 -->
+        <div class="ad-box">
+          <div class="ad-icon">🔗</div>
+          <div class="ad-box-title">Sponsor Ad</div>
+          <div class="ad-box-rate">5 - 9 Coins</div>
+          <div class="ad-box-count" id="count-ad2">0 / 10</div>
+          <button class="watch-btn btn-2" id="btn-ad2" onclick="startAdSession(2)">Watch Ad</button>
+        </div>
+
+        <!-- BOX 3 -->
+        <div class="ad-box">
+          <div class="ad-icon">⚡</div>
+          <div class="ad-box-title">Bonus Ad</div>
+          <div class="ad-box-rate">4 - 7 Coins</div>
+          <div class="ad-box-count" id="count-ad3">0 / 10</div>
+          <button class="watch-btn btn-3" id="btn-ad3" onclick="startAdSession(3)">Watch Ad</button>
+        </div>
+
+      </div>
+
+      <!-- 2. 4 EXTRA EARNING TASK BOXES -->
+      <div class="section-heading" style="margin-top: 8px;">2. Extra Earning Tasks (4 Ways to Earn)</div>
+
+      <div class="card" style="border-left: 4px solid #f59e0b; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <div>
+          <div style="font-size: 11px; color: #fbbf24; font-weight: 700;">🌐 LINK VISIT TASK</div>
+          <h2 style="margin: 3px 0;">Visit Sponsor Link</h2>
+          <p style="margin-bottom: 0;">Open link & stay for 20 seconds to claim <strong>15 Coins</strong>.</p>
+        </div>
+        <button class="action-btn" id="task-btn-visit" style="width: auto; padding: 10px 14px; background: #f59e0b; color: #0f172a; white-space: nowrap;" onclick="startWebTask('visit', 15)">
+          +15 Coins
+        </button>
+      </div>
+
+      <div class="card" style="border-left: 4px solid #3b82f6; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <div>
+          <div style="font-size: 11px; color: #60a5fa; font-weight: 700;">📢 SOCIAL PROMOTION</div>
+          <h2 style="margin: 3px 0;">Join & Subscribe</h2>
+          <p style="margin-bottom: 0;">Join partner channel & return to claim <strong>20 Coins</strong>.</p>
+        </div>
+        <button class="action-btn" id="task-btn-social" style="width: auto; padding: 10px 14px; background: #2563eb; white-space: nowrap;" onclick="startWebTask('social', 20)">
+          +20 Coins
+        </button>
+      </div>
+
+      <div class="card" style="border-left: 4px solid #10b981; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <div>
+          <div style="font-size: 11px; color: #34d399; font-weight: 700;">📲 HIGH REWARD OFFERS</div>
+          <h2 style="margin: 3px 0;">App & Survey Tasks</h2>
+          <p style="margin-bottom: 0;">Install apps or complete quick surveys for <strong>50 - 500 Coins</strong>.</p>
+        </div>
+        <button class="action-btn" id="task-btn-offer" style="width: auto; padding: 10px 14px; background: #10b981; white-space: nowrap;" onclick="startWebTask('offer', 50)">
+          Earn 50+
+        </button>
+      </div>
+
+      <div class="card" style="border-left: 4px solid #8b5cf6; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <div>
+          <div style="font-size: 11px; color: #a78bfa; font-weight: 700;">📖 ARTICLE READING</div>
+          <h2 style="margin: 3px 0;">Read Story & Earn</h2>
+          <p style="margin-bottom: 0;">Read an interesting article for 25s & get <strong>10 Coins</strong>.</p>
+        </div>
+        <button class="action-btn" id="task-btn-blog" style="width: auto; padding: 10px 14px; background: #7c3aed; white-space: nowrap;" onclick="startWebTask('blog', 10)">
+          +10 Coins
+        </button>
+      </div>
+            <!-- 3. TOP 10 EARNERS LEADERBOARD -->
+      <div class="section-heading" style="margin-top: 14px; display: flex; justify-content: space-between;">
+        <span>3. Top 10 Earners Leaderboard</span>
+        <span style="font-size: 11px; color: #fbbf24;">Top 10 Win Bonus!</span>
+      </div>
+
+      <div class="card" style="padding: 14px;">
+        <!-- TOP 3 PODIUM -->
+        <div id="top-3-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
+          <!-- Rank 2 -->
+          <div style="background: #1e293b; border: 1px solid #94a3b8; border-radius: 10px; padding: 10px 6px; text-align: center; margin-top: 10px;">
+            <div style="font-size: 18px;">🥈</div>
+            <div style="font-size: 11px; font-weight: 800; color: #e2e8f0; margin: 3px 0;" id="rank2-name">---</div>
+            <div style="font-size: 10px; color: #94a3b8;" id="rank2-coins">0 Coins</div>
+          </div>
+          <!-- Rank 1 -->
+          <div style="background: linear-gradient(180deg, #451a03 0%, #1e293b 100%); border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 6px; text-align: center;">
+            <div style="font-size: 22px;">🥇</div>
+            <div style="font-size: 12px; font-weight: 800; color: #fbbf24; margin: 3px 0;" id="rank1-name">---</div>
+            <div style="font-size: 11px; color: #fde047; font-weight: 700;" id="rank1-coins">0 Coins</div>
+          </div>
+          <!-- Rank 3 -->
+          <div style="background: #1e293b; border: 1px solid #b45309; border-radius: 10px; padding: 10px 6px; text-align: center; margin-top: 10px;">
+            <div style="font-size: 18px;">🥉</div>
+            <div style="font-size: 11px; font-weight: 800; color: #e2e8f0; margin: 3px 0;" id="rank3-name">---</div>
+            <div style="font-size: 10px; color: #94a3b8;" id="rank3-coins">0 Coins</div>
+          </div>
+        </div>
+
+        <!-- RANK 4 TO 10 LIST -->
+        <div id="rank-4-to-10-list" style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="text-align: center; font-size: 12px; color: #64748b; padding: 8px;">
+            Loading leaderboard rankings...
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 100% LEGAL & GENUINE TRUST DESCRIPTION -->
+      <div class="card" style="background: #0b1324; border: 1px solid #1e3a8a; text-align: center; margin-top: 10px;">
+        <div style="font-size: 13px; font-weight: 800; color: #38bdf8; margin-bottom: 6px;">
+          🛡️ 100% Legal, Genuine & Transparent Platform
+        </div>
+        <p style="font-size: 11px; color: #94a3b8; line-height: 1.5; margin-bottom: 0;">
+          AdEarn Pro is a 100% real and legal reward platform—not a fake app. We share <strong>50% of our real advertising and sponsor revenue</strong> directly with our users. No investment or deposit is ever required to earn or withdraw real money to your UPI account.
+        </p>
+      </div>
+
+      <!-- EXTRA BOTTOM SPACER SO NOTHING HIDES BEHIND BOTTOM NAV -->
+      <div style="height: 95px; width: 100%;"></div>
+
+    </div>
+
+    <!-- BOTTOM 5-OPTION NAVIGATION MENU -->
+    <div class="bottom-nav">
+      <a href="dashboard.html" class="nav-item active">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </a>
+      <a href="bonus.html" class="nav-item">
+        <span class="nav-icon">🎁</span>
+        <span>Daily Bonus</span>
+      </a>
+      <a href="refer.html" class="nav-item">
+        <span class="nav-icon">🤝</span>
+        <span>Refer & Earn</span>
+      </a>
+      <a href="coming-soon.html" class="nav-item">
+        <span class="nav-icon">🚀</span>
+        <span>Coming Soon</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Profit</span>
+      </a>
+    </div>
+
+    <!-- AD PLAYING OVERLAY -->
+    <div id="ad-overlay">
+      <div class="ad-header">
+        <span class="ad-badge" id="ad-step-label">AD 1 OF 2</span>
+        <span class="ad-timer-text" id="ad-countdown">Ends in 15s</span>
+      </div>
+      <div class="ad-frame-box" id="ad-content-area">
+        <h3 style="color: #fbbf24; margin-bottom: 10px;" id="ad-type-heading">Sponsor Advertisement</h3>
+        <p style="color: #94a3b8; font-size: 13px;">
+          Please watch carefully. Your reward will be added automatically after completion.
+        </p>
+      </div>
+      <div style="text-align: center; font-size: 12px; color: #64748b;">
+        50% Revenue Shared Directly With You
+      </div>
+    </div>
+
+    <!-- CUSTOM POPUP MODAL -->
+    <div id="custom-modal">
+      <div class="modal-box">
+        <div class="modal-icon" id="modal-icon">🎉</div>
+        <div class="modal-title" id="modal-title">Notice</div>
+        <div class="modal-msg" id="modal-msg">Message</div>
+        <button class="modal-close-btn" onclick="closeModal()">OK</button>
+      </div>
+    </div>
+
+  </div>
+    <script>
+    const API_BASE = 'https://adearn-pro.onrender.com';
+    const userPhone = localStorage.getItem('adearn_user_phone');
+    let currentUser = null;
+    let appConfig = {};
+    let timerIntervals = { 1: null, 2: null, 3: null };
+
+    // Redirect to login if no session found
+    if (!userPhone) {
+      window.location.href = 'index.html';
+    }
+
+    function getDeviceId() {
+      let devId = localStorage.getItem('adearn_device_id');
+      if (!devId) {
+        devId = 'DEV-' + Math.random().toString(36).substring(2, 12) + '-' + Date.now();
+        localStorage.setItem('adearn_device_id', devId);
+      }
+      return devId;
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('side-drawer').style.display = open ? 'block' : 'none';
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('adearn_user_phone');
+      window.location.href = 'index.html';
+    }
+
+    function showModal(icon, title, msg) {
+      document.getElementById('modal-icon').innerText = icon;
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-msg').innerText = msg;
+      document.getElementById('custom-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').style.display = 'none';
+    }
+
+    // 1. Load Real User Data & Admin Task Links from Server
+    async function loadDashboard() {
+      try {
+        const res = await fetch(`${API_BASE}/api/user/${userPhone}`);
+        const data = await res.json();
+
+        if (!data.success) {
+          return logoutUser();
+        }
+
+        currentUser = data.user;
+        appConfig = data.config || {};
+        updateDashboardUI();
+        loadLeaderboard();
+      } catch (err) {
+        showModal('⚠️', 'Connection Issue', 'Unable to sync live data from server.');
+      }
+    }
+
+    function updateDashboardUI() {
+      if (!currentUser) return;
+
+      document.getElementById('top-coins').innerText = currentUser.coins;
+      document.getElementById('user-coins').innerText = currentUser.coins;
+      document.getElementById('user-inr').innerText = (currentUser.coins / 100).toFixed(2);
+      document.getElementById('drawer-name').innerText = currentUser.name || 'User';
+      document.getElementById('drawer-phone').innerText = '+91 ' + currentUser.phone;
+
+      // Update 3 Ad Boxes Counts & Independent 5-Min Timers
+      setupAdButton(1, currentUser.ad1Count || 0, currentUser.ad1NextTime);
+      setupAdButton(2, currentUser.ad2Count || 0, currentUser.ad2NextTime);
+      setupAdButton(3, currentUser.ad3Count || 0, currentUser.ad3NextTime);
+    }
+
+    function setupAdButton(adNum, count, nextTime) {
+      const countEl = document.getElementById(`count-ad${adNum}`);
+      const btnEl = document.getElementById(`btn-ad${adNum}`);
+      const maxLimit = appConfig.dailyAdLimit || 10;
+
+      countEl.innerText = `${count} / ${maxLimit}`;
+
+      if (timerIntervals[adNum]) {
+        clearInterval(timerIntervals[adNum]);
+      }
+
+      if (count >= maxLimit) {
+        btnEl.disabled = true;
+        btnEl.innerText = 'Done Today';
+        return;
+      }
+
+      const tick = () => {
+        const now = Date.now();
+        const target = nextTime ? new Date(nextTime).getTime() : 0;
+        const diff = target - now;
+
+        if (diff <= 0) {
+          clearInterval(timerIntervals[adNum]);
+          btnEl.disabled = false;
+          btnEl.innerText = 'Watch Ad';
+        } else {
+          const mins = Math.floor(diff / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+          btnEl.disabled = true;
+          btnEl.innerText = `${mins}m ${secs < 10 ? '0' : ''}${secs}s`;
+        }
+      };
+
+      tick();
+      timerIntervals[adNum] = setInterval(tick, 1000);
+    }
+
+    // 2. Load Real Top 10 Leaderboard from MongoDB
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch(`${API_BASE}/api/leaderboard`);
+        const data = await res.json();
+        const listContainer = document.getElementById('rank-4-to-10-list');
+
+        if (!data.success || !data.leaders || data.leaders.length === 0) {
+          listContainer.innerHTML = '<div style="text-align:center; font-size:12px; color:#64748b;">No rankings available yet.</div>';
+          return;
+        }
+
+        const leaders = data.leaders;
+
+        // Top 3 Podium
+        if (leaders[0]) {
+          document.getElementById('rank1-name').innerText = leaders[0].name;
+          document.getElementById('rank1-coins').innerText = `${leaders[0].totalEarned} Coins`;
+        }
+        if (leaders[1]) {
+          document.getElementById('rank2-name').innerText = leaders[1].name;
+          document.getElementById('rank2-coins').innerText = `${leaders[1].totalEarned} Coins`;
+        }
+        if (leaders[2]) {
+          document.getElementById('rank3-name').innerText = leaders[2].name;
+          document.getElementById('rank3-coins').innerText = `${leaders[2].totalEarned} Coins`;
+        }
+
+        // Rank 4 to 10
+        let html = '';
+        for (let i = 3; i < leaders.length; i++) {
+          const u = leaders[i];
+          const isMe = u.phone === userPhone;
+          html += `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:${isMe ? '#1e3a8a' : '#1e293b'}; padding:8px 12px; border-radius:8px; border:1px solid ${isMe ? '#3b82f6' : '#334155'};">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:12px; font-weight:800; color:#fbbf24;">#${i + 1}</span>
+                <span style="font-size:12px; font-weight:600; color:#f8fafc;">${u.name} ${isMe ? '(You)' : ''}</span>
+              </div>
+              <span style="font-size:12px; font-weight:700; color:#34d399;">${u.totalEarned} Coins</span>
+            </div>
+          `;
+        }
+
+        if (leaders.length <= 3) {
+          html = '<div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">Keep earning to enter Top 10!</div>';
+        }
+
+        listContainer.innerHTML = html;
+      } catch (e) {
+        console.error('Leaderboard error', e);
+      }
+    }
+        // 3. Start 2-Ad Chaining Session for Ad Box 1, 2, or 3
+    function startAdSession(adType) {
+      const overlay = document.getElementById('ad-overlay');
+      const stepLabel = document.getElementById('ad-step-label');
+      const countdownEl = document.getElementById('ad-countdown');
+      const headingEl = document.getElementById('ad-type-heading');
+
+      const titles = {
+        1: 'High-Value Video Advertisement',
+        2: 'Official Sponsor Advertisement',
+        3: 'Quick Bonus Advertisement'
+      };
+
+      // Open real admin-configured Ad Link in background/new tab if set
+      const adUrl = appConfig[`ad${adType}Url`];
+      if (adUrl && adUrl.startsWith('http')) {
+        window.open(adUrl, '_blank');
+      }
+
+      headingEl.innerText = titles[adType] || 'Sponsor Advertisement';
+      overlay.style.display = 'flex';
+
+      let adStep = 1;
+      let timeLeft = 15;
+      stepLabel.innerText = 'AD 1 OF 2';
+      countdownEl.innerText = `Ad 1 ends in ${timeLeft}s`;
+
+      const timer = setInterval(async () => {
+        timeLeft--;
+
+        if (timeLeft > 0) {
+          countdownEl.innerText = `Ad ${adStep} ends in ${timeLeft}s`;
+        } else if (adStep === 1) {
+          // Trigger Ad 2 automatically
+          adStep = 2;
+          timeLeft = 15;
+          stepLabel.innerText = 'AD 2 OF 2';
+          countdownEl.innerText = `Ad 2 ends in ${timeLeft}s`;
+          if (adUrl && adUrl.startsWith('http')) {
+            window.open(adUrl, '_blank');
+          }
+        } else {
+          // Both ads finished -> Claim real reward from server
+          clearInterval(timer);
+          countdownEl.innerText = 'Crediting coins...';
+          await claimAdReward(adType);
+          overlay.style.display = 'none';
+        }
+      }, 1000);
+    }
+
+    async function claimAdReward(adType) {
+      try {
+        const res = await fetch(`${API_BASE}/api/watch-ad`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: userPhone,
+            adType: adType,
+            deviceId: getDeviceId()
+          })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          currentUser = data.user;
+          updateDashboardUI();
+          loadLeaderboard();
+          showModal('🎉', 'Coins Added!', `You completed 2 ads and won ${data.rewardEarned} Coins! Next session in 5 minutes.`);
+        } else {
+          showModal('⚠️', 'Notice', data.message || 'Unable to verify ad session.');
+        }
+      } catch (err) {
+        showModal('⚠️', 'Server Error', 'Could not reach server to credit reward.');
+      }
+    }
+
+    // 4. Real 4 Extra Tasks Logic (Visit, Social, Offer, Blog)
+    let activeTaskState = {};
+
+    function startWebTask(taskType, defaultCoins) {
+      const btn = document.getElementById(`task-btn-${taskType}`);
+      const taskUrl = appConfig[`task_${taskType}_url`];
+
+      if (!taskUrl || !taskUrl.startsWith('http')) {
+        return showModal('⏳', 'Task Updating', 'Admin has not added a live link for this task yet. Please check back shortly.');
+      }
+
+      // If task already started and timer finished -> Claim reward
+      if (activeTaskState[taskType] === 'ready') {
+        claimWebTask(taskType);
+        return;
+      }
+
+      // Open real sponsor/shortlink/channel URL
+      window.open(taskUrl, '_blank');
+      activeTaskState[taskType] = 'waiting';
+      btn.disabled = true;
+
+      let waitSec = taskType === 'blog' ? 25 : 20;
+      btn.innerText = `Wait ${waitSec}s...`;
+
+      const taskTimer = setInterval(() => {
+        waitSec--;
+        if (waitSec > 0) {
+          btn.innerText = `Wait ${waitSec}s...`;
+        } else {
+          clearInterval(taskTimer);
+          activeTaskState[taskType] = 'ready';
+          btn.disabled = false;
+          btn.style.background = '#22c55e';
+          btn.style.color = '#0f172a';
+          btn.innerText = 'Claim Now';
+        }
+      }, 1000);
+    }
+
+    async function claimWebTask(taskType) {
+      const btn = document.getElementById(`task-btn-${taskType}`);
+      btn.disabled = true;
+      btn.innerText = 'Claiming...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/complete-task`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: userPhone,
+            taskType: taskType
+          })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          currentUser = data.user;
+          updateDashboardUI();
+          loadLeaderboard();
+          activeTaskState[taskType] = 'done';
+          btn.innerText = 'Completed ✓';
+          showModal('🎉', 'Task Completed!', `You earned ${data.rewardEarned} Coins for completing this task!`);
+        } else {
+          activeTaskState[taskType] = null;
+          btn.disabled = false;
+          btn.innerText = 'Retry';
+          showModal('⚠️', 'Task Notice', data.message || 'Could not claim task reward.');
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'Claim Now';
+        showModal('⚠️', 'Network Error', 'Failed to connect to server.');
+      }
+    }
+
+    // Initialize Dashboard on Page Load
+    window.onload = loadDashboard;
+  </script>
+</body>
+</html>
